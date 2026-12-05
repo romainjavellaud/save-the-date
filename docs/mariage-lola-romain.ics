@@ -5,10 +5,12 @@ CALSCALE:GREGORIAN
 METHOD:PUBLISH
 BEGIN:VEVENT
 UID:mariage-lola-romain-20270821@romainjavellaud.github.io
-DTSTAMP:20261016T000000Z
+DTSTAMP:20261205T000000Z
+SEQUENCE:1
 DTSTART;VALUE=DATE:20270821
 DTEND;VALUE=DATE:20270822
 SUMMARY:Mariage de Lola & Romain
+LOCATION:Château de la Fontaine\, Bois le Roi\, 45210 Griselles
 DESCRIPTION:Save the date - l'invitation complète suivra avec tous les détails.
 TRANSP:TRANSPARENT
 END:VEVENT
