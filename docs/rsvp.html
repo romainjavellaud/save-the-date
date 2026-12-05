@@ -35,7 +35,7 @@
   body{
     background:var(--paper-raised);
     color:var(--ink);
-    font-family:"Bodoni Moda", Georgia, serif;
+    font-family:"Space Grotesk", ui-sans-serif, system-ui, sans-serif;
     -webkit-font-smoothing:antialiased;
     padding:0 16px 64px;
     display:flex;
@@ -76,7 +76,7 @@
     position:absolute;left:0;right:0;top:41%;
     transform:translateY(-50%);
     z-index:2;margin:0;
-    font-family:"Bodoni Moda", Georgia, serif;
+    font-family:"Space Grotesk", ui-sans-serif, system-ui, sans-serif;
     font-style:italic;font-weight:400;
     font-size:clamp(2.4rem, 14vw, 5.4rem);
     line-height:0.9;
@@ -102,7 +102,7 @@
     font-weight:600;
   }
   h1{
-    font-family:"Bodoni Moda", Georgia, serif;
+    font-family:"Space Grotesk", ui-sans-serif, system-ui, sans-serif;
     font-optical-sizing:auto;
     font-style:normal;
     font-weight:400;
@@ -139,7 +139,7 @@
     gap:10px;
   }
   legend{
-    font-family:"Bodoni Moda", Georgia, serif;
+    font-family:"Space Grotesk", ui-sans-serif, system-ui, sans-serif;
     font-weight:500;
     font-size:1.05rem;
     padding:0 0 2px;
@@ -223,7 +223,7 @@
     font-size:0.95rem;
   }
   .for strong{
-    font-family:"Bodoni Moda", Georgia, serif;
+    font-family:"Space Grotesk", ui-sans-serif, system-ui, sans-serif;
     font-weight:500;
     font-style:normal;
     font-size:1.15rem;
@@ -276,7 +276,7 @@
   .person-extra{display:flex;flex-direction:column;gap:12px;}
   .songs{display:flex;flex-direction:column;gap:10px;}
   .song{display:flex;align-items:center;gap:10px;}
-  .song-n{flex:none;width:26px;height:26px;border-radius:50%;background:var(--paper);border:1px solid var(--line);color:var(--burgundy);font-family:"Bodoni Moda", Georgia, serif;font-size:0.9rem;display:grid;place-items:center;}
+  .song-n{flex:none;width:26px;height:26px;border-radius:50%;background:var(--paper);border:1px solid var(--line);color:var(--burgundy);font-family:"Space Grotesk", ui-sans-serif, system-ui, sans-serif;font-size:0.9rem;display:grid;place-items:center;}
   .ac{position:relative;flex:1;min-width:0;}
   .ac-list{
     margin:6px 0 0;padding:4px;list-style:none;
@@ -384,7 +384,7 @@
   }
   #confirm[hidden]{display:none;}
   #confirm .mark{
-    font-family:"Bodoni Moda", Georgia, serif;
+    font-family:"Space Grotesk", ui-sans-serif, system-ui, sans-serif;
     font-size:2.4rem;
     color:var(--burgundy);
   }
@@ -413,7 +413,7 @@
   h1{font-style:normal;text-transform:uppercase;letter-spacing:0.06em;font-weight:400;font-size:clamp(1.55rem, 6vw, 2.2rem);line-height:1.2;}
   #confirm h1{font-size:1.5rem!important;}
   .sub{font-size:0.95rem;}
-  legend,fieldset.rect legend{font-family:"Bodoni Moda", Georgia, serif;font-style:normal;text-transform:uppercase;letter-spacing:0.14em;font-size:0.8rem;font-weight:500;}
+  legend,fieldset.rect legend{font-family:"Space Grotesk", ui-sans-serif, system-ui, sans-serif;font-style:normal;text-transform:uppercase;letter-spacing:0.14em;font-size:0.8rem;font-weight:500;}
   .for strong{font-style:normal;letter-spacing:0.04em;text-transform:uppercase;font-size:0.95rem;}
   .progress{letter-spacing:0.28em;}
   fieldset.rect{background:none;border:1px solid var(--line);border-radius:0;}
@@ -437,7 +437,7 @@
   html{font-size:18px;-webkit-text-size-adjust:100%;text-size-adjust:100%;}
   @media (max-width:360px){html{font-size:16.5px;}}
   @media (min-width:900px){html{font-size:19px;}}
-  body,input,textarea,button,select{font-family:"Bodoni Moda", Georgia, serif;}
+  body,input,textarea,button,select{font-family:"Space Grotesk", ui-sans-serif, system-ui, sans-serif;}
   button,.pillgroup label{min-height:44px;}
   body{background:var(--paper-raised);padding-left:max(16px, env(safe-area-inset-left));padding-right:max(16px, env(safe-area-inset-right));}
   .mini-hero,.mini-hero *{color:var(--paper-raised);}
@@ -451,10 +451,21 @@
   .ac-list li.is-active,.ac-list li:hover{background:var(--paper);}
   input::placeholder,textarea::placeholder{color:rgba(58,6,16,0.55);}
   .progress{color:var(--rose);}
+
+  /* ===== Police moderne / digitale : Space Grotesk ===== */
+  html,body,input,textarea,button,select,.serif{font-family:"Space Grotesk", ui-sans-serif, system-ui, sans-serif;}
+  .name,.mh-names,h1,.rsvp-title,.date-day,.date-month,.cd-num,.foot-names,.song-n,legend{font-family:"Space Grotesk", ui-sans-serif, system-ui, sans-serif;font-style:normal;}
+  .name,.mh-names{font-weight:300;letter-spacing:-0.04em;}
+  .name.lola{font-size:clamp(84px, 27vw, 8.6rem);}
+  .name.romain{font-size:clamp(64px, 20.5vw, 6.6rem);}
+  .mh-names{font-size:clamp(2rem, 11.5vw, 4.4rem);}
+  .date-day{font-weight:300;letter-spacing:-0.04em;}
+  .cd-num{font-weight:400;letter-spacing:-0.02em;}
+  h1,.rsvp-title{letter-spacing:0.02em;font-weight:500;}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400..500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&display=swap" rel="stylesheet">
 </head>
 <body>
 <div class="col">
