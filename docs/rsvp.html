@@ -566,9 +566,10 @@
 
     <section class="step" data-step="3" hidden>
     <fieldset class="rect" id="songs-fs">
-      <legend id="songs-legend">Vos 5 musiques pour la soirée</legend>
+      <legend id="songs-legend">Vos 2 musiques pour la soirée</legend>
       <p class="hint" id="songs-hint">Facultatif — commencez à écrire un titre et des suggestions apparaissent. Vous pouvez aussi écrire librement.</p>
       <div id="songs" class="songs"></div>
+      <p class="ac-credit">Suggestions fournies par Apple Music : le titre saisi lui est transmis pour la recherche.</p>
     </fieldset>
 
     <fieldset class="rect">
@@ -665,6 +666,7 @@
     return str.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
   }
 
+  const SONG_COUNT = 2; // musiques proposées par personne
   // ---- People ---------------------------------------------------------
   let uid = 0;
   function addPerson(name, removable) {
@@ -710,6 +712,37 @@
         '<input type="radio" id="wn-' + i + '-oui" name="wn-' + i + '" value="oui"><label for="wn-' + i + '-oui">Oui</label>' +
         '<input type="radio" id="wn-' + i + '-non" name="wn-' + i + '" value="non"><label for="wn-' + i + '-non">Non</label>' +
       '</div>';
+    // music: own block per person, 2 choices (shown when the person attends)
+    const so = document.createElement("div");
+    so.className = "pblock songblock"; so.hidden = true; so.dataset.i = i;
+    so.innerHTML = '<p class="pname"></p>';
+    for (let k = 1; k <= SONG_COUNT; k++) {
+      const line = document.createElement("div");
+      line.className = "song";
+      const num = document.createElement("span");
+      num.className = "song-n"; num.textContent = String(k); num.setAttribute("aria-hidden", "true");
+      const wrap = document.createElement("div");
+      wrap.className = "ac";
+      const input = document.createElement("input");
+      input.type = "text"; input.className = "song-input"; input.id = "song-" + i + "-" + k; input.dataset.k = k;
+      input.maxLength = 120; input.autocomplete = "off";
+      input.placeholder = k === 1 ? "Ex : Billie Jean — Michael Jackson" : "Un titre, un artiste…";
+      input.setAttribute("aria-label", "Musique " + k);
+      input.setAttribute("role", "combobox");
+      input.setAttribute("aria-autocomplete", "list");
+      input.setAttribute("aria-expanded", "false");
+      const list = document.createElement("ul");
+      list.className = "ac-list"; list.id = "song-list-" + i + "-" + k; list.hidden = true;
+      list.setAttribute("role", "listbox");
+      input.setAttribute("aria-controls", list.id);
+      const status = document.createElement("p");
+      status.className = "ac-status"; status.hidden = true;
+      status.setAttribute("aria-live", "polite");
+      wrap.append(input, status, list);
+      line.append(num, wrap);
+      so.appendChild(line);
+      attachAutocomplete(input, list, status);
+    }
     const nameInput = row.querySelector(".p-name");
     nameInput.value = name || "";
     const sync = () => {
@@ -718,17 +751,20 @@
       al.querySelector(".pname").textContent = v;
       al.querySelector(".p-allergies").setAttribute("aria-label", "Allergies / restrictions alimentaires de " + v);
       wi.querySelector(".pname-w").textContent = v;
+      so.querySelector(".pname").textContent = v;
+      so.querySelectorAll(".song-input").forEach(inp => inp.setAttribute("aria-label", "Musique " + inp.dataset.k + " de " + v));
     };
     nameInput.addEventListener("input", sync);
     sync();
-    row._ch = ch; row._al = al; row._wi = wi;
+    row._ch = ch; row._al = al; row._wi = wi; row._so = so;
     const rm = row.querySelector(".p-remove");
-    if (rm) rm.addEventListener("click", () => { row.remove(); ch.remove(); al.remove(); wi.remove(); refresh(); });
+    if (rm) rm.addEventListener("click", () => { row.remove(); ch.remove(); al.remove(); wi.remove(); so.remove(); refresh(); });
     row.addEventListener("change", refresh);
     peopleEl.appendChild(row);
     $("people-chateau").appendChild(ch);
     $("people-allergies").appendChild(al);
     $("people-wine").appendChild(wi);
+    $("songs").appendChild(so);
     return row;
   }
 
@@ -766,10 +802,10 @@
       : "Une seule réponse par couple ou famille — " + (several ? "les disponibilités" : "la disponibilité") + " de chacun, allergies / restrictions alimentaires" + (nights ? ", " + nights : "") + " et petit verre de vin. Deux minutes montre en main.";
     $("page-title").innerHTML = solo ? "Seras-tu des&nbsp;nôtres&nbsp;?" : "Serez-vous des&nbsp;nôtres&nbsp;?";
     $("who-legend").innerHTML = solo ? "Seras-tu là&nbsp;?" : "Qui sera là&nbsp;?";
-    $("songs-legend").textContent = solo ? "Tes 5 musiques pour la soirée" : "Vos 5 musiques pour la soirée";
+    $("songs-legend").textContent = solo ? "Tes 2 musiques pour la soirée" : "Vos musiques pour la soirée";
     $("songs-hint").textContent = solo
-      ? "Facultatif — commence à écrire un titre et des suggestions apparaissent. Tu peux aussi écrire librement."
-      : "Facultatif — commencez à écrire un titre et des suggestions apparaissent. Vous pouvez aussi écrire librement.";
+      ? "Facultatif — 2 titres au choix. Commence à écrire et des suggestions apparaissent, tu peux aussi écrire librement."
+      : "Facultatif — chaque personne présente peut proposer 2 titres. Commencez à écrire et des suggestions apparaissent, vous pouvez aussi écrire librement.";
     $("vin-oui-label").textContent = solo ? "Oui, je veux bien" : "Oui, volontiers";
     $("vin-legend").innerHTML = present >= 2 ? "Qui boit un petit verre de vin&nbsp;?" : (solo ? "Un petit verre de vin, ça te dit&nbsp;?" : "Un petit verre de vin, ça vous dit&nbsp;?");
     const notes = document.querySelectorAll(".resend-note");
@@ -797,6 +833,7 @@
       const yes = presence(row) === "oui";
       row.classList.toggle("is-away", presence(row) === "non");
       row._al.hidden = !yes;
+      row._so.hidden = !yes;
       let rowNight = false;
       row._ch.querySelectorAll(".night").forEach((nt) => {
         const show = yes && evValue(row, nt.dataset.ev) === "oui";
@@ -812,6 +849,8 @@
     $("vin-single").hidden = multi;
     $("people-wine").hidden = !multi;
     personRows().forEach(row => { row._wi.hidden = !(multi && presence(row) === "oui"); });
+    const manyPeople = personRows().length >= 2;
+    personRows().forEach(row => { row._so.querySelector(".pname").hidden = !manyPeople; });
     $("all-yes-avail").hidden = personRows().length < 2;
     $("all-yes-wine").hidden = !multi;
     $("all-yes-chateau").hidden = document.querySelectorAll("#people-chateau .night:not([hidden])").length < 2;
@@ -831,7 +870,6 @@
   (MEMBERS.length ? MEMBERS : (GROUP_PARAM ? [GROUP_PARAM] : [""])).forEach(n => addPerson(n, false));
 
   // ---- Songs with suggestions (iTunes Search API: public, no key) ------------
-  const SONG_COUNT = 5;
   // JSONP fallback (works even when a browser refuses the cross-origin fetch)
   function jsonp(url) {
     return new Promise((resolve, reject) => {
@@ -970,40 +1008,7 @@
       if (window.innerWidth < 700) setTimeout(() => input.scrollIntoView({ block: "start", behavior: "smooth" }), 250);
     });
   }
-  (function buildSongs() {
-    const box = $("songs");
-    for (let k = 1; k <= SONG_COUNT; k++) {
-      const row = document.createElement("div");
-      row.className = "song";
-      const n = document.createElement("span");
-      n.className = "song-n"; n.textContent = String(k); n.setAttribute("aria-hidden", "true");
-      const wrap = document.createElement("div");
-      wrap.className = "ac";
-      const input = document.createElement("input");
-      input.type = "text"; input.className = "song-input"; input.id = "song-" + k;
-      input.maxLength = 120; input.autocomplete = "off";
-      input.placeholder = k === 1 ? "Ex : Billie Jean — Michael Jackson" : "Un titre, un artiste…";
-      input.setAttribute("aria-label", "Musique " + k);
-      input.setAttribute("role", "combobox");
-      input.setAttribute("aria-autocomplete", "list");
-      input.setAttribute("aria-expanded", "false");
-      const list = document.createElement("ul");
-      list.className = "ac-list"; list.id = "song-list-" + k; list.hidden = true;
-      list.setAttribute("role", "listbox");
-      input.setAttribute("aria-controls", list.id);
-      const status = document.createElement("p");
-      status.className = "ac-status"; status.hidden = true;
-      status.setAttribute("aria-live", "polite");
-      wrap.append(input, status, list);
-      row.append(n, wrap);
-      box.appendChild(row);
-      attachAutocomplete(input, list, status);
-    }
-    const credit = document.createElement("p");
-    credit.className = "ac-credit";
-    credit.textContent = "Suggestions fournies par Apple Music : le titre saisi lui est transmis pour la recherche.";
-    box.appendChild(credit);
-  })();
+
 
   // ---- Previous answer on this device (the server keeps only the latest) ----
   const storeKey = () => "rsvp:" + groupName().toLowerCase();
@@ -1030,7 +1035,14 @@
       setRadio("wn-" + row.dataset.i, d["w" + k]);
       if (d["w" + k] && (d.vin === "oui" || d.vin === "non" || n === 1)) setRadio("vin", d["w" + k]);
     }
-    for (let k = 1; k <= SONG_COUNT; k++) $("song-" + k).value = d["song" + k] || "";
+    for (let k = 1; k <= n; k++) {
+      const row = personRows().find(r => r.querySelector(".p-name").value.trim().toLowerCase() === (d["n" + k] || "").toLowerCase());
+      if (!row) continue;
+      for (let j = 1; j <= SONG_COUNT; j++) {
+        const inp = $("song-" + row.dataset.i + "-" + j);
+        if (inp) inp.value = d["song" + k + "_" + j] || (k === 1 ? d["song" + j] : "") || "";
+      }
+    }
     $("message").value = d.message || "";
     refresh();
     // the night rows were just revealed by refresh(): restore their answers now
@@ -1073,10 +1085,13 @@
       const ws = attending.map(row => data["w" + (rows.indexOf(row) + 1)]);
       data.vin = ws.some(x => !x) ? "" : (ws.every(x => x === "oui") ? "oui" : ws.every(x => x === "non") ? "non" : "ca depend qui");
     }
-    for (let k = 1; k <= SONG_COUNT; k++) {
-      const s = $("song-" + k).value.trim();
-      if (s) data["song" + k] = s;
-    }
+    rows.forEach((row, k) => {
+      if (presence(row) !== "oui") return;
+      for (let j = 1; j <= SONG_COUNT; j++) {
+        const v = $("song-" + row.dataset.i + "-" + j).value.trim();
+        if (v) data["song" + (k + 1) + "_" + j] = v;
+      }
+    });
     data.message = $("message").value.trim();
     return data;
   }
@@ -1107,8 +1122,12 @@
       if (d["p" + k] === "oui") l += " · vin : " + (d["w" + k] || "?") + " · allergies / restrictions : " + (d["a" + k] || "aucune");
       lines.push(l);
     }
-    const songs = [1, 2, 3, 4, 5].map(k => d["song" + k]).filter(Boolean);
-    if (songs.length) lines.push("", "Musiques : " + songs.join(" / "));
+    const songLines = [];
+    for (let k = 1; k <= Number(d.count); k++) {
+      const t = [1, 2].map(j => d["song" + k + "_" + j]).filter(Boolean);
+      if (t.length) songLines.push("- " + d["n" + k] + " : " + t.join(" / "));
+    }
+    if (songLines.length) lines.push("", "Musiques :", ...songLines);
     if (d.message) lines.push("", "Message : " + d.message);
     return lines.join("\n");
   }
