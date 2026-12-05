@@ -462,6 +462,18 @@
   .date-day{font-weight:300;letter-spacing:-0.04em;}
   .cd-num{font-weight:400;letter-spacing:-0.02em;}
   h1,.rsvp-title{letter-spacing:0.02em;font-weight:500;}
+
+  /* ===== Ordinateur : mise en page plus large ===== */
+  @media (min-width:900px){
+    .col,.paper-wrap,.col .paper-wrap{max-width:860px;}
+    .mini-hero{height:clamp(300px, 30vw, 420px);}
+    .page{padding-inline:56px;}
+    h1{font-size:2.6rem;}
+    .sub{max-width:60ch;margin-inline:auto;}
+    .people,.pblocks{display:grid;grid-template-columns:1fr 1fr;gap:20px 36px;}
+    .people .person + .person{border-top:0;padding-top:0;}
+    .nav{max-width:420px;margin-inline:auto;}
+  }
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
