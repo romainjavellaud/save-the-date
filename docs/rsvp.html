@@ -600,7 +600,7 @@
 <div class="page">
   <p class="eyebrow">Lola &amp; Romain · 21 août 2027</p>
   <h1 id="page-title">Serez-vous des&nbsp;nôtres&nbsp;?</h1>
-  <p class="sub" id="page-sub">Une seule réponse par couple ou famille — les disponibilités de chacun, allergies / restrictions alimentaires, nuit au château et ce que chacun compte boire. Deux minutes montre en main.</p>
+  <p class="sub" id="page-sub">Une seule réponse par couple ou famille : les disponibilités de chacun, allergies / restrictions alimentaires, nuit au château et ce que chacun compte boire. Deux minutes montre en main.</p>
 
   <div class="divider" aria-hidden="true">
     <svg viewBox="0 0 150 26" fill="none">
@@ -679,14 +679,14 @@
     <section class="step" data-step="3" hidden>
     <fieldset class="rect" id="songs-fs">
       <legend id="songs-legend">Vos 2 musiques pour la soirée</legend>
-      <p class="hint" id="songs-hint">Facultatif — commencez à écrire un titre et des suggestions apparaissent. Vous pouvez aussi écrire librement.</p>
+      <p class="hint" id="songs-hint">Facultatif. Commencez à écrire un titre et des suggestions apparaissent. Vous pouvez aussi écrire librement.</p>
       <div id="songs" class="songs"></div>
       <p class="ac-credit">Suggestions fournies par Apple Music : le titre saisi lui est transmis pour la recherche.</p>
     </fieldset>
 
     <fieldset class="rect">
       <legend>Un mot pour nous</legend>
-      <textarea id="message" name="message" placeholder="Facultatif — une blague, une chanson à réclamer au DJ, un mot doux…"></textarea>
+      <textarea id="message" name="message" placeholder="Facultatif : une blague, une chanson à réclamer au DJ, un mot doux…"></textarea>
     </fieldset>
 
     <button type="submit" id="submit-btn">Envoyer notre réponse</button>
@@ -848,7 +848,7 @@
       const input = document.createElement("input");
       input.type = "text"; input.className = "song-input"; input.id = "song-" + i + "-" + k; input.dataset.k = k;
       input.maxLength = 120; input.autocomplete = "off";
-      input.placeholder = k === 1 ? "Ex : Billie Jean — Michael Jackson" : "Un titre, un artiste…";
+      input.placeholder = k === 1 ? "Ex : Billie Jean - Michael Jackson" : "Un titre, un artiste…";
       input.setAttribute("aria-label", "Musique " + k);
       input.setAttribute("role", "combobox");
       input.setAttribute("aria-autocomplete", "list");
@@ -921,13 +921,13 @@
     const several = EVENTS.length > 1;
     $("page-sub").textContent = solo
       ? (several ? "Tes disponibilités" : "Ta disponibilité") + ", tes allergies / restrictions alimentaires" + (nights ? (NIGHTS.length > 1 ? ", tes " : ", ta ") + nights : "") + " et ce que tu comptes boire. Deux minutes montre en main."
-      : "Une seule réponse par couple ou famille — " + (several ? "les disponibilités" : "la disponibilité") + " de chacun, allergies / restrictions alimentaires" + (nights ? ", " + nights : "") + " et ce que chacun compte boire. Deux minutes montre en main.";
+      : "Une seule réponse par couple ou famille : " + (several ? "les disponibilités" : "la disponibilité") + " de chacun, allergies / restrictions alimentaires" + (nights ? ", " + nights : "") + " et ce que chacun compte boire. Deux minutes montre en main.";
     $("page-title").innerHTML = solo ? "Seras-tu des&nbsp;nôtres&nbsp;?" : "Serez-vous des&nbsp;nôtres&nbsp;?";
     $("who-legend").innerHTML = solo ? "Seras-tu là&nbsp;?" : "Qui sera là&nbsp;?";
     $("songs-legend").textContent = solo ? "Tes 2 musiques pour la soirée" : "Vos musiques pour la soirée";
     $("songs-hint").textContent = solo
-      ? "Facultatif — 2 titres au choix. Commence à écrire et des suggestions apparaissent, tu peux aussi écrire librement."
-      : "Facultatif — chaque personne présente peut proposer 2 titres. Commencez à écrire et des suggestions apparaissent, vous pouvez aussi écrire librement.";
+      ? "Facultatif : 2 titres au choix. Commence à écrire et des suggestions apparaissent, tu peux aussi écrire librement."
+      : "Facultatif : chaque personne présente peut proposer 2 titres. Commencez à écrire et des suggestions apparaissent, vous pouvez aussi écrire librement.";
     const adults = personRows().filter(row => presence(row) === "oui" && !isMinor(row)).length;
     $("vin-legend").innerHTML = adults >= 2 ? "Qui boit quoi&nbsp;?" : (solo ? "Que comptes-tu boire&nbsp;?" : "Que comptez-vous boire&nbsp;?");
     $("vin-hint").textContent = adults >= 2
@@ -1089,7 +1089,7 @@
     let timer = null, items = [], active = -1, reqId = 0, lastQ = "";
     const setStatus = (msg) => { status.textContent = msg || ""; status.hidden = !msg; };
     const close = () => { list.hidden = true; list.innerHTML = ""; items = []; active = -1; input.setAttribute("aria-expanded", "false"); input.removeAttribute("aria-activedescendant"); };
-    const pick = (it) => { input.value = it.trackName + " — " + it.artistName; lastQ = input.value.trim(); close(); setStatus(""); };
+    const pick = (it) => { input.value = it.trackName + " - " + it.artistName; lastQ = input.value.trim(); close(); setStatus(""); };
     function render() {
       list.innerHTML = "";
       items.forEach((it, k) => {
@@ -1280,7 +1280,7 @@
   }
 
   function buildSummary(d) {
-    const lines = ["Réponse au save the date — Lola & Romain, 21 août 2027", "", "Groupe : " + d.group, ""];
+    const lines = ["Réponse au save the date de Lola & Romain, 21 août 2027", "", "Groupe : " + d.group, ""];
     for (let k = 1; k <= Number(d.count); k++) {
       let l = "- " + d["n" + k] + " : " + EVENTS.map(ev => ev.label + " " + (d[ev.key + k] || "?")).join(" · ");
       NIGHTS.forEach(nt => { if (d[nt.key + k]) l += " · " + nt.label.toLowerCase() + " au château : " + d[nt.key + k]; });
@@ -1395,7 +1395,7 @@
       await navigator.clipboard.writeText(summary);
       const btn = $("copy-btn");
       const original = btn.textContent;
-      btn.textContent = "Copié — collez-le dans un message ou un e-mail";
+      btn.textContent = "Copié ! Collez-le dans un message ou un e-mail";
       setTimeout(() => btn.textContent = original, 3500);
     } catch (err) {
       alert(summary);
@@ -1449,7 +1449,7 @@
         const cs = getComputedStyle(t);
         ruler.font = cs.fontSize + " " + cs.fontFamily;
         const room = t.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
-        t.placeholder = ruler.measureText(full).width <= room ? full : full.split(" — ")[0];
+        t.placeholder = ruler.measureText(full).width <= room ? full : full.split(" - ")[0];
         return;
       }
       const empty = !t.value;
