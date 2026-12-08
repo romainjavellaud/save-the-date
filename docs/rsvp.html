@@ -258,6 +258,12 @@
   }
   .pblocks{display:flex;flex-direction:column;gap:18px;}
   .pblock{display:flex;flex-direction:column;gap:10px;}
+  .drinks .pillgroup{gap:8px;}
+  .drinks .pillgroup label{padding:8px 12px;}
+  .drinks.solo-drinker .pname{display:none;}
+  .minor{display:inline-flex;align-items:center;gap:8px;margin-top:8px;font-size:0.82rem;color:var(--ink);cursor:pointer;}
+  .is-solo .minor{display:none;}
+  .minor input{width:16px;height:16px;margin:0;accent-color:var(--burgundy);}
   .pname{margin:0;font-weight:600;font-size:0.92rem;}
   .is-solo .pname{display:none;}
   .people{display:flex;flex-direction:column;gap:12px;}
@@ -594,7 +600,7 @@
 <div class="page">
   <p class="eyebrow">Lola &amp; Romain · 21 août 2027</p>
   <h1 id="page-title">Serez-vous des&nbsp;nôtres&nbsp;?</h1>
-  <p class="sub" id="page-sub">Une seule réponse par couple ou famille — les disponibilités de chacun, allergies / restrictions alimentaires, nuit au château et petit verre de vin. Deux minutes montre en main.</p>
+  <p class="sub" id="page-sub">Une seule réponse par couple ou famille — les disponibilités de chacun, allergies / restrictions alimentaires, nuit au château et ce que chacun compte boire. Deux minutes montre en main.</p>
 
   <div class="divider" aria-hidden="true">
     <svg viewBox="0 0 150 26" fill="none">
@@ -658,16 +664,10 @@
 
     <section class="step" data-step="2" hidden>
     <div id="details" hidden>
-      <fieldset class="rect">
-        <legend id="vin-legend">Comptez-vous boire du vin&nbsp;?</legend>
-        <div class="pillgroup" role="radiogroup" aria-label="Vin" id="vin-single">
-          <input type="radio" id="vin-oui" name="vin" value="oui">
-          <label for="vin-oui" id="vin-oui-label">Oui</label>
-          <input type="radio" id="vin-non" name="vin" value="non">
-          <label for="vin-non">Non</label>
-        </div>
-        <div id="people-wine" class="pblocks" hidden></div>
-        <button type="button" class="add-person btn-all" id="all-yes-wine" hidden>✓ Oui pour tous</button>
+      <fieldset class="rect" id="drinks-fs">
+        <legend id="vin-legend">Que comptez-vous boire&nbsp;?</legend>
+        <p class="hint" id="vin-hint">Plusieurs choix possibles, pour prévoir les bonnes bouteilles.</p>
+        <div id="people-wine" class="pblocks"></div>
       </fieldset>
     </div>
     <div class="nav">
@@ -779,6 +779,8 @@
   }
 
   const SONG_COUNT = 2; // musiques proposées par personne
+  const NO_ALCOHOL = "sans alcool";
+  const DRINKS = ["vin rouge", "vin blanc", "rosé", "champagne", "bière", "cocktails", NO_ALCOHOL];
   // ---- People ---------------------------------------------------------
   let uid = 0;
   function addPerson(name, removable) {
@@ -791,6 +793,7 @@
         '<input type="text" class="p-name" placeholder="Prénom Nom" aria-label="Prénom et nom">' +
         (removable ? '<button type="button" class="p-remove" aria-label="Retirer cette personne">×</button>' : "") +
       '</div>' +
+      '<label class="minor"><input type="checkbox" class="p-minor"> Moins de 18 ans</label>' +
       EVENTS.map(function (ev) {
         const id = 'ev-' + i + '-' + ev.key;
         return '<div class="ev"><span class="ev-name"><strong>' + ev.label + '</strong> <small>' + ev.sub + '</small></span>' +
@@ -816,14 +819,21 @@
     al.className = "pblock"; al.hidden = true; al.dataset.i = i;
     al.innerHTML = '<p class="pname"></p>' +
       '<textarea class="p-allergies" rows="1" placeholder="Allergies / restrictions alimentaires (vide si aucune)" aria-label="Allergies / restrictions alimentaires"></textarea>';
-    // wine: own line per person (shown when several people attend)
+    // drinks: own block per adult who attends, several choices possible
     const wi = document.createElement("div");
-    wi.className = "ev wine"; wi.hidden = true; wi.dataset.i = i;
-    wi.innerHTML = '<span class="ev-name"><strong class="pname-w"></strong></span>' +
-      '<div class="pillgroup" role="radiogroup" aria-label="Vin">' +
-        '<input type="radio" id="wn-' + i + '-oui" name="wn-' + i + '" value="oui"><label for="wn-' + i + '-oui">Oui</label>' +
-        '<input type="radio" id="wn-' + i + '-non" name="wn-' + i + '" value="non"><label for="wn-' + i + '-non">Non</label>' +
-      '</div>';
+    wi.className = "pblock drinks"; wi.hidden = true; wi.dataset.i = i;
+    wi.innerHTML = '<p class="pname pname-w"></p>' +
+      '<div class="pillgroup" role="group" aria-label="Boissons">' +
+      DRINKS.map(function (dr, j) {
+        const id = 'wn-' + i + '-' + j;
+        return '<input type="checkbox" id="' + id + '" name="wn-' + i + '" value="' + dr + '"><label for="' + id + '">' + dr.charAt(0).toUpperCase() + dr.slice(1) + '</label>';
+      }).join('') + '</div>';
+    // "sans alcool" excludes the others, and the other way round
+    wi.addEventListener("change", (e) => {
+      if (!e.target.matches('input[type="checkbox"]') || !e.target.checked) return;
+      const none = e.target.value === NO_ALCOHOL;
+      wi.querySelectorAll('input[type="checkbox"]').forEach(c => { if (c !== e.target && (none || c.value === NO_ALCOHOL)) c.checked = false; });
+    });
     // music: own block per person, 2 choices (shown when the person attends)
     const so = document.createElement("div");
     so.className = "pblock songblock"; so.hidden = true; so.dataset.i = i;
@@ -891,9 +901,9 @@
     return c ? c.value : "";
   }
   function wineValue(row) {
-    const c = document.querySelector('input[name="wn-' + row.dataset.i + '"]:checked');
-    return c ? c.value : "";
+    return Array.from(row._wi.querySelectorAll('input:checked')).map(c => c.value).join(", ");
   }
+  function isMinor(row) { return row.querySelector(".p-minor").checked; }
   function presence(row) {
     const vals = EVENTS.map(ev => evValue(row, ev.key));
     if (vals.indexOf("oui") !== -1) return "oui";
@@ -910,15 +920,19 @@
     const nights = NIGHTS.length === 0 ? "" : (NIGHTS.length > 1 ? "nuits au château" : "nuit au château");
     const several = EVENTS.length > 1;
     $("page-sub").textContent = solo
-      ? (several ? "Tes disponibilités" : "Ta disponibilité") + ", tes allergies / restrictions alimentaires" + (nights ? (NIGHTS.length > 1 ? ", tes " : ", ta ") + nights : "") + " et un petit verre de vin. Deux minutes montre en main."
-      : "Une seule réponse par couple ou famille — " + (several ? "les disponibilités" : "la disponibilité") + " de chacun, allergies / restrictions alimentaires" + (nights ? ", " + nights : "") + " et petit verre de vin. Deux minutes montre en main.";
+      ? (several ? "Tes disponibilités" : "Ta disponibilité") + ", tes allergies / restrictions alimentaires" + (nights ? (NIGHTS.length > 1 ? ", tes " : ", ta ") + nights : "") + " et ce que tu comptes boire. Deux minutes montre en main."
+      : "Une seule réponse par couple ou famille — " + (several ? "les disponibilités" : "la disponibilité") + " de chacun, allergies / restrictions alimentaires" + (nights ? ", " + nights : "") + " et ce que chacun compte boire. Deux minutes montre en main.";
     $("page-title").innerHTML = solo ? "Seras-tu des&nbsp;nôtres&nbsp;?" : "Serez-vous des&nbsp;nôtres&nbsp;?";
     $("who-legend").innerHTML = solo ? "Seras-tu là&nbsp;?" : "Qui sera là&nbsp;?";
     $("songs-legend").textContent = solo ? "Tes 2 musiques pour la soirée" : "Vos musiques pour la soirée";
     $("songs-hint").textContent = solo
       ? "Facultatif — 2 titres au choix. Commence à écrire et des suggestions apparaissent, tu peux aussi écrire librement."
       : "Facultatif — chaque personne présente peut proposer 2 titres. Commencez à écrire et des suggestions apparaissent, vous pouvez aussi écrire librement.";
-    $("vin-legend").innerHTML = present >= 2 ? "Qui compte boire du vin&nbsp;?" : (solo ? "Comptes-tu boire du vin&nbsp;?" : "Comptez-vous boire du vin&nbsp;?");
+    const adults = personRows().filter(row => presence(row) === "oui" && !isMinor(row)).length;
+    $("vin-legend").innerHTML = adults >= 2 ? "Qui boit quoi&nbsp;?" : (solo ? "Que comptes-tu boire&nbsp;?" : "Que comptez-vous boire&nbsp;?");
+    $("vin-hint").textContent = adults >= 2
+      ? "Pour chaque adulte, plusieurs choix possibles : ça nous aide à prévoir les bonnes bouteilles."
+      : "Plusieurs choix possibles : ça nous aide à prévoir les bonnes bouteilles.";
     const notes = document.querySelectorAll(".resend-note");
     if (notes[0]) notes[0].textContent = solo
       ? "Un changement de programme ? Rouvre ce même lien et renvoie le formulaire : ta nouvelle réponse remplace la précédente (pense à tout remplir à nouveau)."
@@ -956,14 +970,17 @@
       if (rowNight) anyNight = true;
       if (yes) present++;
     });
-    const multi = present >= 2;
-    $("vin-single").hidden = multi;
-    $("people-wine").hidden = !multi;
-    personRows().forEach(row => { row._wi.hidden = !(multi && presence(row) === "oui"); });
+    const drinkers = personRows().filter(row => presence(row) === "oui" && !isMinor(row));
+    personRows().forEach(row => {
+      const show = drinkers.indexOf(row) !== -1;
+      row._wi.hidden = !show;
+      row._wi.classList.toggle("solo-drinker", drinkers.length === 1);
+      if (!show) row._wi.querySelectorAll("input").forEach(c => { c.checked = false; });
+    });
+    $("drinks-fs").hidden = drinkers.length === 0;
     const manyPeople = personRows().length >= 2;
     personRows().forEach(row => { row._so.querySelector(".pname").hidden = !manyPeople; });
     $("all-yes-avail").hidden = personRows().length < 2;
-    $("all-yes-wine").hidden = !multi;
     $("all-yes-chateau").hidden = document.querySelectorAll("#people-chateau .night:not([hidden])").length < 2;
     $("chateau-fs").hidden = !anyNight;
     $("allergies-fs").hidden = present === 0;
@@ -1003,7 +1020,6 @@
   const tickYes = (sel) => document.querySelectorAll(sel).forEach(r => { r.checked = true; });
   $("all-yes-avail").addEventListener("click", () => { tickYes('#people .ev input[value="oui"]'); refresh(); });
   $("all-yes-chateau").addEventListener("click", () => { tickYes('#people-chateau .night:not([hidden]) input[value="oui"]'); refresh(); });
-  $("all-yes-wine").addEventListener("click", () => { tickYes('#people-wine .wine:not([hidden]) input[value="oui"]'); refresh(); });
 
   (MEMBERS.length ? MEMBERS : (GROUP_PARAM ? [GROUP_PARAM] : [""])).forEach(n => addPerson(n, false));
 
@@ -1170,8 +1186,7 @@
       EVENTS.forEach(ev => setRadio("ev-" + row.dataset.i + "-" + ev.key, d[ev.key + k]));
       row._al.querySelector(".p-allergies").value = d["a" + k] || "";
       NIGHTS.forEach(nt => setRadio("nt-" + row.dataset.i + "-" + nt.key, d[nt.key + k]));
-      setRadio("wn-" + row.dataset.i, d["w" + k]);
-      if (d["w" + k] && (d.vin === "oui" || d.vin === "non" || n === 1)) setRadio("vin", d["w" + k]);
+      row.querySelector(".p-minor").checked = d["m" + k] === "oui";
     }
     for (let k = 1; k <= n; k++) {
       const row = personRows().find(r => r.querySelector(".p-name").value.trim().toLowerCase() === (d["n" + k] || "").toLowerCase());
@@ -1183,6 +1198,13 @@
     }
     $("message").value = d.message || "";
     refresh();
+    // drink blocks were just revealed by refresh(): tick the saved choices
+    for (let k = 1; k <= n; k++) {
+      const row = personRows().find(r => r.querySelector(".p-name").value.trim().toLowerCase() === (d["n" + k] || "").toLowerCase());
+      if (!row || !d["w" + k]) continue;
+      const picked = d["w" + k].split(",").map(x => x.trim());
+      row._wi.querySelectorAll("input").forEach(c => { c.checked = picked.indexOf(c.value) !== -1; });
+    }
     // the night rows were just revealed by refresh(): restore their answers now
     for (let k = 1; k <= n; k++) {
       const row = personRows().find(r => r.querySelector(".p-name").value.trim().toLowerCase() === (d["n" + k] || "").toLowerCase());
@@ -1200,6 +1222,7 @@
       const pres = presence(row);
       data["n" + n] = row.querySelector(".p-name").value.trim();
       data["p" + n] = pres;
+      if (isMinor(row)) data["m" + n] = "oui";
       EVENTS.forEach(ev => { data[ev.key + n] = evValue(row, ev.key); });
       NIGHTS.forEach(nt => { data[nt.key + n] = nightValue(row, nt.key); });
       if (pres === "oui") {
@@ -1208,20 +1231,24 @@
       }
     });
     if (present) {
-      const v = document.querySelector('input[name="vin"]:checked');
       if (NIGHTS.length) {
         const sleepers = rows.filter(row => NIGHTS.some(nt => nightValue(row, nt.key) === "oui")).length;
         data.chateau = sleepers ? "oui" : "non";
         data.chateau_count = sleepers ? String(sleepers) : "";
       }
-      // wine: one answer per attending person (the single question when only one attends)
-      const attending = rows.filter(row => presence(row) === "oui");
-      attending.forEach(row => {
-        const n = rows.indexOf(row) + 1;
-        data["w" + n] = attending.length >= 2 ? wineValue(row) : (v ? v.value : "");
+      // drinks: one list per attending adult; minors are left out
+      const tally = {};
+      let wineDrinkers = 0;
+      rows.forEach((row, k) => {
+        if (presence(row) !== "oui") return;
+        if (isMinor(row)) { data["w" + (k + 1)] = "mineur"; return; }
+        const w = wineValue(row);
+        data["w" + (k + 1)] = w;
+        w.split(", ").filter(Boolean).forEach(x => { tally[x] = (tally[x] || 0) + 1; });
+        if (/vin|rosé|champagne/.test(w)) wineDrinkers++;
       });
-      const ws = attending.map(row => data["w" + (rows.indexOf(row) + 1)]);
-      data.vin = ws.some(x => !x) ? "" : (ws.every(x => x === "oui") ? "oui" : ws.every(x => x === "non") ? "non" : "ca depend qui");
+      data.alcool = DRINKS.filter(x => tally[x]).map(x => x + " : " + tally[x]).join(" · ");
+      data.vin = wineDrinkers ? String(wineDrinkers) : "non";
     }
     rows.forEach((row, k) => {
       if (presence(row) !== "oui") return;
@@ -1244,10 +1271,10 @@
     if (wineToo) {
       const attending = [];
       for (let k = 1; k <= Number(data.count); k++) if (data["p" + k] === "oui") attending.push(k);
-      if (attending.length >= 2) {
-        const missing = attending.filter(k => !data["w" + k]);
-        if (missing.length) return "Indiquez qui boit du vin : il manque " + data["n" + missing[0]] + ".";
-      }
+      const missing = attending.filter(k => !data["w" + k]);
+      if (missing.length) return attending.length === 1 && Number(data.count) === 1
+        ? "Indique ce que tu comptes boire (ou « sans alcool »)."
+        : "Indiquez ce que boit " + data["n" + missing[0]] + " (ou « sans alcool »).";
     }
     return "";
   }
@@ -1257,7 +1284,7 @@
     for (let k = 1; k <= Number(d.count); k++) {
       let l = "- " + d["n" + k] + " : " + EVENTS.map(ev => ev.label + " " + (d[ev.key + k] || "?")).join(" · ");
       NIGHTS.forEach(nt => { if (d[nt.key + k]) l += " · " + nt.label.toLowerCase() + " au château : " + d[nt.key + k]; });
-      if (d["p" + k] === "oui") l += " · vin : " + (d["w" + k] || "?") + " · allergies / restrictions : " + (d["a" + k] || "aucune");
+      if (d["p" + k] === "oui") l += (d["m" + k] === "oui" ? " · mineur" : " · boissons : " + (d["w" + k] || "?")) + " · allergies / restrictions : " + (d["a" + k] || "aucune");
       lines.push(l);
     }
     const songLines = [];
@@ -1265,6 +1292,7 @@
       const t = [1, 2].map(j => d["song" + k + "_" + j]).filter(Boolean);
       if (t.length) songLines.push("- " + d["n" + k] + " : " + t.join(" / "));
     }
+    if (d.alcool) lines.push("", "Boissons : " + d.alcool);
     if (songLines.length) lines.push("", "Musiques :", ...songLines);
     if (d.message) lines.push("", "Message : " + d.message);
     return lines.join("\n");
