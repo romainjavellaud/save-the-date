@@ -87,7 +87,6 @@
   .name.lola{animation:rise 1.2s cubic-bezier(.22,.8,.2,1) 0.15s both;}
   .name.romain{animation:rise 1.2s cubic-bezier(.22,.8,.2,1) 0.4s both;}
   .hero-top,.hero-date{animation:fade 1.4s ease 0.5s both;}
-  .hero-frame .ph-sharp{animation:fade 3.2s ease-in-out 0.9s both;}
   @keyframes rise{from{opacity:0;transform:translateY(34px);}to{opacity:1;transform:none;}}
   @keyframes fade{from{opacity:0;}to{opacity:1;}}
 
@@ -209,12 +208,144 @@
     .swatch{width:96px;}
     .dress-title{font-size:2.6rem;}
   }
+
+  /* ===== Animations (sobres, une seule fois) ===== */
+  /* Photo : léger zoom arrière à l'arrivée */
+  .hero-frame .ph-blur{animation:settle 8s cubic-bezier(.2,.6,.2,1) both;}
+  .hero-frame .ph-sharp{animation:fade 3.2s ease-in-out 0.9s both, settle 8s cubic-bezier(.2,.6,.2,1) both;}
+  @keyframes settle{from{transform:scale(1.08);}to{transform:none;}}
+
+  /* Petits traits autour de la date : se tracent depuis la date vers l'extérieur */
+  .hero-date::before{transform-origin:right center;animation:drawx 1.1s cubic-bezier(.22,.8,.2,1) 1.1s both;}
+  .hero-date::after{transform-origin:left center;animation:drawx 1.1s cubic-bezier(.22,.8,.2,1) 1.1s both;}
+  @keyframes drawx{from{transform:scaleX(0);}to{transform:none;}}
+
+  /* Invitation à défiler : un trait qui coule sous la date */
+  .scroll-cue{
+    position:absolute;z-index:3;left:50%;bottom:6px;
+    width:1px;height:18px;margin-left:-0.5px;overflow:hidden;
+    background:rgba(237,229,221,0.22);
+    animation:fade 1s ease 2.2s both;
+    transition:opacity 600ms ease;
+  }
+  .scroll-cue::after{
+    content:"";position:absolute;left:0;top:0;width:1px;height:100%;
+    background:var(--sur-photo);
+    animation:flow 2.4s cubic-bezier(.6,0,.4,1) 2.4s infinite both;
+  }
+  @keyframes flow{0%{transform:translateY(-100%);}55%{transform:translateY(0);}100%{transform:translateY(100%);}}
+  .scroll-cue.is-gone{opacity:0;animation:none;}
+
+  /* Apparition des sections, en cascade, au défilement */
+  .anim .rv{opacity:0;transform:translateY(18px);}
+  .anim .is-in .rv{
+    opacity:1;transform:none;
+    transition:opacity 900ms ease, transform 1100ms cubic-bezier(.22,.8,.2,1);
+    transition-delay:calc(var(--i, 0) * 110ms);
+  }
+  .anim .rule{transform:scaleX(0);}
+  .anim .is-in .rule{transform:none;transition:transform 1100ms cubic-bezier(.22,.8,.2,1);transition-delay:calc(var(--i, 0) * 110ms);}
+  .anim .swatch{opacity:0;transform:scale(0.86);}
+  .anim .is-in .swatch{
+    opacity:1;transform:none;
+    transition:opacity 700ms ease, transform 900ms cubic-bezier(.22,.8,.2,1);
+    transition-delay:calc(var(--i, 0) * 110ms + var(--j, 0) * 120ms);
+  }
+
+  /* Compte à rebours : le chiffre qui change glisse vers le haut */
+  .cd-num{display:block;overflow:hidden;}
+  .cd-num > span{display:inline-block;}
+  .cd-num > span.tick{animation:tick 480ms cubic-bezier(.22,.8,.2,1);}
+  @keyframes tick{from{opacity:0;transform:translateY(60%);}to{opacity:1;transform:none;}}
+
+  /* Logo du pied de page : les arches se dessinent, puis les lettres apparaissent */
+  .foot .logo{height:46px;width:36px;flex:none;display:block;}
+  .anim .foot .lg-draw path{stroke-dasharray:1;stroke-dashoffset:1;}
+  .anim .foot .lg-fill{opacity:0;}
+  .anim .foot.is-drawn .lg-draw path{stroke-dashoffset:0;transition:stroke-dashoffset 1600ms cubic-bezier(.45,0,.2,1) 250ms;}
+  .anim .foot.is-drawn .lg-fill{opacity:1;transition:opacity 800ms ease 1300ms;}
+
+
+  /* Lettres qui montent une à une, du flou au net */
+  .anim .split{animation:none !important;opacity:1;}
+  .anim .split .ch{display:inline-block;animation:letter 1.3s cubic-bezier(.22,.8,.2,1) var(--d, 0ms) both;}
+  @keyframes letter{from{opacity:0;transform:translateY(0.32em);filter:blur(10px);}to{opacity:1;transform:none;filter:none;}}
+
+  /* Parallaxe douce sur la photo et les prénoms au défilement */
+  .anim .hero-frame .ph-sharp,.anim .hero-frame .ph-blur{translate:0 calc(var(--p, 0) * 0.35px);}
+  .anim .name.lola{translate:0 calc(var(--p, 0) * -0.14px);}
+  .anim .name.romain{translate:0 calc(var(--p, 0) * -0.05px);}
+  .anim .hero-top{translate:0 calc(var(--p, 0) * 0.3px);}
+
+  /* Titres dévoilés comme derrière un rideau */
+  .anim .rv.wipe{opacity:1;clip-path:inset(100% -10% -25% -10%);transform:translateY(0.5em);}
+  .anim .is-in .rv.wipe{
+    clip-path:inset(-25% -10% -25% -10%);transform:none;
+    transition:clip-path 1100ms cubic-bezier(.22,.8,.2,1), transform 1100ms cubic-bezier(.22,.8,.2,1);
+    transition-delay:calc(var(--i, 0) * 110ms);
+  }
+
+  /* Le grand « 21 » passe du flou au net */
+  .anim .date-day.rv{filter:blur(14px);transform:scale(1.06);}
+  .anim .is-in .date-day.rv{
+    filter:none;transform:none;
+    transition:opacity 1000ms ease, transform 1500ms cubic-bezier(.22,.8,.2,1), filter 1400ms ease;
+    transition-delay:calc(var(--i, 0) * 110ms);
+  }
+
+  /* Sur-titres qui se resserrent */
+  .anim .kicker.rv,.anim .rsvp-kicker.rv{letter-spacing:0.6em;}
+  .anim .is-in .kicker.rv{letter-spacing:0.3em;}
+  .anim .is-in .rsvp-kicker.rv{letter-spacing:0.28em;}
+  .anim .is-in .kicker.rv,.anim .is-in .rsvp-kicker.rv{
+    transition:opacity 900ms ease, transform 1100ms cubic-bezier(.22,.8,.2,1), letter-spacing 1600ms cubic-bezier(.22,.8,.2,1);
+    transition-delay:calc(var(--i, 0) * 110ms);
+  }
+
+  /* Boutons : la couleur se remplit de gauche à droite */
+  .cal-btn{background:linear-gradient(var(--bordeaux), var(--bordeaux)) left center / 0% 100% no-repeat;transition:background-size 450ms cubic-bezier(.22,.8,.2,1), color 300ms ease;}
+  .cal-btn:hover{background:linear-gradient(var(--bordeaux), var(--bordeaux)) left center / 100% 100% no-repeat;color:var(--lin);}
+  .cta{position:relative;overflow:hidden;background:linear-gradient(var(--bordeaux-hover), var(--bordeaux-hover)) left center / 0% 100% no-repeat var(--bordeaux);transition:background-size 450ms cubic-bezier(.22,.8,.2,1);}
+  .cta:hover{background:linear-gradient(var(--bordeaux-hover), var(--bordeaux-hover)) left center / 100% 100% no-repeat var(--bordeaux);}
+  /* … et un reflet traverse le bouton du questionnaire quand il apparaît */
+  .cta::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg, transparent 30%, rgba(237,229,221,0.32) 50%, transparent 70%);transform:translateX(-120%);}
+  .anim .is-in .cta::after{animation:shine 1.5s cubic-bezier(.45,0,.2,1) 1.4s both;}
+  @keyframes shine{to{transform:translateX(120%);}}
+
+
+  /* ===== Idées de tenues au survol / au toucher de la palette ===== */
+  .sw-btn{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:10px;-webkit-tap-highlight-color:transparent;}
+  .sw-btn:focus-visible{outline:2px solid var(--bordeaux);outline-offset:6px;}
+  .sw-btn .swatch{transition:transform 450ms cubic-bezier(.22,.8,.2,1), box-shadow 450ms ease;}
+  .anim .is-in .sw-btn .swatch{transition:opacity 700ms ease, transform 450ms cubic-bezier(.22,.8,.2,1), box-shadow 450ms ease;transition-delay:calc(var(--i, 0) * 110ms + var(--j, 0) * 120ms), 0ms, 0ms;}
+  .sw-btn.is-active .swatch,.sw-btn:hover .swatch{transform:scale(1.08);box-shadow:inset 0 0 0 1px rgba(58,6,16,0.18), 0 0 0 4px var(--lin), 0 0 0 5px var(--bordeaux);}
+  .anim .is-in .sw-btn.is-active .swatch,.anim .is-in .sw-btn:hover .swatch{transform:scale(1.08);transition-delay:0ms;}
+  .outfit{max-width:520px;margin:30px auto 0;min-height:150px;border-top:1px solid rgba(162,138,130,0.5);padding-top:20px;}
+  .outfit-hint{margin:0;color:var(--texte-doux);font-size:0.9rem;}
+  .outfit-name{margin:0 0 12px;color:var(--bordeaux);font-size:0.8rem;letter-spacing:0.28em;text-transform:uppercase;font-weight:500;}
+  .outfit-cols{display:grid;grid-template-columns:1fr 1fr;gap:18px;text-align:left;}
+  .outfit-cols p{margin:0;line-height:1.55;color:var(--bordeaux-fonce);font-size:0.95rem;}
+  .outfit-who{display:block;margin-bottom:4px;font-size:0.68rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--framboise);font-weight:600;}
+  .outfit-pic{display:flex;align-items:flex-end;gap:6px;height:132px;margin-bottom:12px;}
+  .outfit-pic svg:first-child{height:132px;width:auto;}
+  .outfit-pic svg + svg{height:46px;width:auto;}
+  .anim .outfit-body.is-swap .outfit-pic svg{animation:picto-in 620ms cubic-bezier(.22,.8,.2,1) both;}
+  .anim .outfit-body.is-swap .outfit-pic svg + svg{animation-delay:140ms;}
+  @keyframes picto-in{from{opacity:0;transform:translateY(10px) scale(.96);}to{opacity:1;transform:none;}}
+  .outfit-body.is-swap{animation:outfit-in 520ms cubic-bezier(.22,.8,.2,1) both;}
+  @keyframes outfit-in{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}
+  @media (max-width:420px){.outfit-cols{gap:12px;}.outfit-cols p{font-size:0.88rem;}}
+  @media (min-width:900px){.outfit{max-width:640px;}}
+  @media (prefers-reduced-motion: reduce){
+    .scroll-cue{display:none;}
+  }
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..700&display=swap" rel="stylesheet">
 </head>
 <body>
+<script>if(!matchMedia("(prefers-reduced-motion: reduce)").matches&&"IntersectionObserver" in window)document.documentElement.classList.add("anim");</script>
 
 <!-- 1. Hero -->
 <header class="hero" id="hero">
@@ -228,30 +359,31 @@
     <h1 class="name lola">Lola<span class="amp">&amp;</span></h1>
     <p class="name romain" aria-hidden="true">Romain</p>
     <p class="caps hero-date">21 · 08 · 2027</p>
+    <span class="scroll-cue" id="scroll-cue" aria-hidden="true"></span>
   </div>
 </header>
 
 <main>
   <!-- 2. Date + lieu -->
-  <section class="date-sec">
+  <section class="date-sec reveal">
     <div class="wrap">
       <div>
-          <p class="caps kicker">Réservez la date</p>
-          <p class="date-day">21</p>
-          <p class="date-month">août</p>
-          <p class="caps date-year">2027</p>
-          <div class="rule"></div>
-          <p class="caps place">Château de la Fontaine<br>Griselles · Loiret</p>
-          <p class="venue">Une journée à partager avec nous, programme complet à venir.</p>
+          <p class="caps kicker rv" style="--i:0">Réservez la date</p>
+          <p class="date-day rv" style="--i:1">21</p>
+          <p class="date-month rv wipe" style="--i:2">août</p>
+          <p class="caps date-year rv" style="--i:3">2027</p>
+          <div class="rule" style="--i:4"></div>
+          <p class="caps place rv" style="--i:5">Château de la Fontaine<br>Griselles · Loiret</p>
+          <p class="venue rv" style="--i:6">Une journée à partager avec nous, programme complet à venir.</p>
 
-          <div class="countdown" id="countdown" aria-label="Compte à rebours avant le mariage">
+          <div class="countdown rv" style="--i:7" id="countdown" aria-label="Compte à rebours avant le mariage">
             <div class="cd"><span class="cd-num" id="cd-days">–</span><span class="cd-label">jours</span></div>
             <div class="cd"><span class="cd-num" id="cd-hours">–</span><span class="cd-label">heures</span></div>
             <div class="cd"><span class="cd-num" id="cd-mins">–</span><span class="cd-label">min</span></div>
             <div class="cd"><span class="cd-num" id="cd-secs">–</span><span class="cd-label">sec</span></div>
           </div>
 
-          <div class="cal">
+          <div class="cal rv" style="--i:8">
             <p class="caps cal-label">Ajouter à mon agenda</p>
             <div class="cal-btns">
               <a class="cal-btn" href="mariage-lola-romain.ics" download="mariage-lola-romain.ics"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Apple · Outlook</a>
@@ -264,35 +396,46 @@
 
   <!-- 3. Questionnaire -->
   <!-- Dress code : palette du moodboard -->
-  <section class="dress-sec" id="dresscode">
+  <section class="dress-sec reveal" id="dresscode">
     <div class="wrap">
-      <p class="caps kicker">Dress code</p>
-      <h2 class="dress-title">La palette du jour&nbsp;J</h2>
-      <p class="dress-text">Pour vous habiller le 21 août, laissez-vous inspirer par ces six couleurs. Portez-en une, plusieurs, en touches ou en total look : à vous de jouer.</p>
+      <p class="caps kicker rv" style="--i:0">Dress code</p>
+      <h2 class="dress-title rv wipe" style="--i:1">La palette du jour&nbsp;J</h2>
+      <p class="dress-text rv" style="--i:2">Pour vous habiller le 21 août, laissez-vous inspirer par ces six couleurs. Portez-en une, plusieurs, en touches ou en total look : à vous de jouer.</p>
       <ul class="palette" aria-label="Palette de couleurs proposée">
-        <li><span class="swatch" style="background:#e0d6d3"></span><span class="sw-name">Gris perle</span></li>
-        <li><span class="swatch" style="background:#a28a82"></span><span class="sw-name">Taupe</span></li>
-        <li><span class="swatch" style="background:#560512"></span><span class="sw-name">Bordeaux</span></li>
-        <li><span class="swatch" style="background:#a4405f"></span><span class="sw-name">Framboise</span></li>
-        <li><span class="swatch" style="background:#c58452"></span><span class="sw-name">Cuivre</span></li>
-        <li><span class="swatch" style="background:#928238"></span><span class="sw-name">Olive</span></li>
+        <li><button type="button" class="sw-btn" data-k="0" data-name="Gris perle" data-her="Une robe longue et fluide en satin gris perle, des bijoux argentés." data-him="Un costume gris clair, une chemise blanche et une cravate en soie assortie." aria-controls="outfit"><span class="swatch" style="background:#e0d6d3;--i:3;--j:0"></span><span class="sw-name rv" style="--i:3">Gris perle</span></button></li>
+        <li><button type="button" class="sw-btn" data-k="1" data-name="Taupe" data-her="Une robe ou une combinaison en lin taupe, des sandales nude." data-him="Un costume en lin taupe, une chemise écrue et des mocassins en daim." aria-controls="outfit"><span class="swatch" style="background:#a28a82;--i:3;--j:1"></span><span class="sw-name rv" style="--i:4">Taupe</span></button></li>
+        <li><button type="button" class="sw-btn" data-k="2" data-name="Bordeaux" data-her="Une robe midi en soie bordeaux, des boucles d'oreilles dorées." data-him="Une veste bordeaux sur un pantalon beige, ou un nœud papillon bordeaux." aria-controls="outfit"><span class="swatch" style="background:#560512;--i:3;--j:2"></span><span class="sw-name rv" style="--i:5">Bordeaux</span></button></li>
+        <li><button type="button" class="sw-btn" data-k="3" data-name="Framboise" data-her="Une robe portefeuille framboise, une pochette dorée." data-him="Une pochette ou une cravate framboise sur un costume beige ou bleu clair." aria-controls="outfit"><span class="swatch" style="background:#a4405f;--i:3;--j:3"></span><span class="sw-name rv" style="--i:6">Framboise</span></button></li>
+        <li><button type="button" class="sw-btn" data-k="4" data-name="Cuivre" data-her="Une robe satinée couleur cuivre, des sandales dorées." data-him="Une veste camel ou cuivrée, une chemise blanche, une ceinture en cuir." aria-controls="outfit"><span class="swatch" style="background:#c58452;--i:3;--j:4"></span><span class="sw-name rv" style="--i:7">Cuivre</span></button></li>
+        <li><button type="button" class="sw-btn" data-k="5" data-name="Olive" data-her="Une robe longue vert olive, des accessoires dorés." data-him="Un costume vert olive, ou un pantalon olive avec une chemise en lin blanche." aria-controls="outfit"><span class="swatch" style="background:#928238;--i:3;--j:5"></span><span class="sw-name rv" style="--i:8">Olive</span></button></li>
       </ul>
+      <div class="outfit" id="outfit" aria-live="polite">
+        <p class="outfit-hint" id="outfit-hint">Survolez ou touchez une couleur pour des idées de tenues.</p>
+        <div class="outfit-body" id="outfit-body" hidden>
+          <p class="outfit-name" id="outfit-name"></p>
+          <div class="outfit-cols">
+            <p><span class="outfit-pic" id="outfit-her-pic"></span><span class="outfit-who">Pour elle</span><span id="outfit-her"></span></p>
+            <p><span class="outfit-pic" id="outfit-him-pic"></span><span class="outfit-who">Pour lui</span><span id="outfit-him"></span></p>
+          </div>
+          <template id="tpl-her-0"><svg viewBox="0 0 100 140" role="img" aria-label="Robe gris perle" xmlns="http://www.w3.org/2000/svg"><path d="M40 8 L38 31 M60 8 L62 31" fill="none" stroke="#3a0610" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M37 31 Q50 39 63 31 L62 56 Q68 96 77 134 Q50 140 23 134 Q32 96 38 56 Z" fill="#e0d6d3" stroke="#3a0610" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M50 70 Q52 100 47 136" fill="none" stroke="#3a0610" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" opacity=".35"/></svg><svg viewBox="0 0 60 60" role="img" aria-label="Accessoire" xmlns="http://www.w3.org/2000/svg"><path d="M12 12 Q30 46 48 12" fill="none" stroke="#c3c0c4" stroke-width="2.4" stroke-linecap="round"/><path d="M12 12 Q30 46 48 12" fill="none" stroke="#3a0610" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" stroke-width="0.8" opacity=".5"/><path d="M30 29 L34 35 L30 43 L26 35 Z" fill="#c3c0c4" stroke="#3a0610" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg></template><template id="tpl-him-0"><svg viewBox="0 0 100 140" role="img" aria-label="Tenue gris perle pour lui" xmlns="http://www.w3.org/2000/svg"><path d="M33 74 L67 74 L69 134 L54 134 L50 86 L46 134 L31 134 Z" fill="#d2cbc8" stroke="#3a0610" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M44 9 L56 9 L58 30 L50 50 L42 30 Z" fill="#fbf8f4" stroke="#3a0610" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M48.3 13 L51.7 13 L53.2 34 L50 40 L46.8 34 Z" fill="#a59c99" stroke="#3a0610" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M45 9 L32 14 L23 20 L17 72 L27 73 L30 42 L30 82 L70 82 L70 42 L73 73 L83 72 L77 20 L68 14 L55 9 L50 50 Z" fill="#d2cbc8" stroke="#3a0610" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M45 9 L40 30 L50 50 M55 9 L60 30 L50 50 M30 24 L30 42 M70 24 L70 42" fill="none" stroke="#3a0610" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="50" cy="60" r="1.6" fill="#3a0610"/><circle cx="50" cy="70" r="1.6" fill="#3a0610"/><path d="M58 37 L66 37" fill="none" stroke="#3a0610" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg><svg viewBox="0 0 60 60" role="img" aria-label="Accessoire" xmlns="http://www.w3.org/2000/svg"><path d="M6 40 Q6 28 18 28 L30 28 Q36 22 46 26 Q56 30 56 40 L56 44 L6 44 Z" fill="#3b3534" stroke="#3a0610" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M30 28 Q34 36 44 34" fill="none" stroke="#3a0610" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M6 44 L56 44" stroke="#3a0610" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.4"/></svg></template><template id="tpl-her-1"><svg viewBox="0 0 100 140" role="img" aria-label="Robe taupe" xmlns="http://www.w3.org/2000/svg"><path d="M39 14 Q50 22 61 14 L72 19 L79 36 L68 40 L64 33 L62 56 L72 114 Q50 120 28 114 L38 56 L36 33 L32 40 L21 36 L28 19 Z" fill="#a28a82" stroke="#3a0610" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M38 56 Q50 60 62 56" fill="none" stroke="#3a0610" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M44 62 L40 112 M56 62 L60 112" fill="none" stroke="#3a0610" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" opacity=".35"/></svg><svg viewBox="0 0 60 60" role="img" aria-label="Accessoire" xmlns="http://www.w3.org/2000/svg"><path d="M8 28 L17 28 Q30 33 44 41 L56 43 L56 47 L42 47 Q28 41 17 36 L15 50 L10 50 Z" fill="#e8dcc8" stroke="#3a0610" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M9 28 Q12 16 20 22 Q21 27 17 29 M38 39 Q44 30 52 42" fill="none" stroke="#dcbfa9" stroke-width="4" stroke-linecap="round"/><path d="M9 28 Q12 16 20 22 Q21 27 17 29 M38 39 Q44 30 52 42" fill="none" stroke="#3a0610" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" stroke-width="0.8"/></svg></template><template id="tpl-him-1"><svg viewBox="0 0 100 140" role="img" aria-label="Tenue taupe pour lui" xmlns="http://www.w3.org/2000/svg"><path d="M33 74 L67 74 L69 134 L54 134 L50 86 L46 134 L31 134 Z" fill="#a28a82" stroke="#3a0610" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M44 9 L56 9 L58 30 L50 50 L42 30 Z" fill="#f1e9dc" stroke="#3a0610" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M45 9 L32 14 L23 20 L17 72 L27 73 L30 42 L30 82 L70 82 L70 42 L73 73 L83 72 L77 20 L68 14 L55 9 L50 50 Z" fill="#a28a82" stroke="#3a0610" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M45 9 L40 30 L50 50 M55 9 L60 30 L50 50 M30 24 L30 42 M70 24 L70 42" fill="none" stroke="#3a0610" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="50" cy="60" r="1.6" fill="#3a0610"/><circle cx="50" cy="70" r="1.6" fill="#3a0610"/><path d="M58 37 L66 37" fill="none" stroke="#3a0610" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg><svg viewBox="0 0 60 60" role="img" aria-label="Accessoire" xmlns="http://www.w3.org/2000/svg"><path d="M6 40 Q6 28 18 28 L30 28 Q36 22 46 26 Q56 30 56 40 L56 44 L6 44 Z" fill="#6e5248" stroke="#3a0610" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M30 28 Q34 36 44 34" fill="none" stroke="#3a0610" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M6 44 L56 44" stroke="#3a0610" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.4"/></svg></template><template id="tpl-her-2"><svg viewBox="0 0 100 140" role="img" aria-label="Robe bordeaux" xmlns="http://www.w3.org/2000/svg"><path d="M39 14 Q50 22 61 14 L72 19 L79 36 L68 40 L64 33 L62 56 L72 114 Q50 120 28 114 L38 56 L36 33 L32 40 L21 36 L28 19 Z" fill="#560512" stroke="#3a0610" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M38 56 Q50 60 62 56" fill="none" stroke="#3a0610" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M44 62 L40 112 M56 62 L60 112" fill="none" stroke="#3a0610" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" opacity=".35"/></svg><svg viewBox="0 0 60 60" role="img" aria-label="Accessoire" xmlns="http://www.w3.org/2000/svg"><circle cx="18" cy="14" r="3" fill="#c9a25a" stroke="#3a0610" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M18 17 L18 24" stroke="#3a0610" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M18 24 L23 34 L18 46 L13 34 Z" fill="#c9a25a" stroke="#3a0610" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="42" cy="14" r="3" fill="#c9a25a" stroke="#3a0610" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M42 17 L42 24" stroke="#3a0610" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M42 24 L47 34 L42 46 L37 34 Z" fill="#c9a25a" stroke="#3a0610" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg></template><template id="tpl-him-2"><svg viewBox="0 0 100 140" role="img" aria-label="Tenue bordeaux pour lui" xmlns="http://www.w3.org/2000/svg"><path d="M33 74 L67 74 L69 134 L54 134 L50 86 L46 134 L31 134 Z" fill="#e8dcc8" stroke="#3a0610" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M44 9 L56 9 L58 30 L50 50 L42 30 Z" fill="#fbf8f4" stroke="#3a0610" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M43.5 11 L50 14 L43.5 17 Z M56.5 11 L50 14 L56.5 17 Z" fill="#560512" stroke="#3a0610" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M45 9 L32 14 L23 20 L17 72 L27 73 L30 42 L30 82 L70 82 L70 42 L73 73 L83 72 L77 20 L68 14 L55 9 L50 50 Z" fill="#560512" stroke="#3a0610" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M45 9 L40 30 L50 50 M55 9 L60 30 L50 50 M30 24 L30 42 M70 24 L70 42" fill="none" stroke="#3a0610" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="50" cy="60" r="1.6" fill="#3a0610"/><circle cx="50" cy="70" r="1.6" fill="#3a0610"/><path d="M58 37 L66 37" fill="none" stroke="#3a0610" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg><svg viewBox="0 0 60 60" role="img" aria-label="Accessoire" xmlns="http://www.w3.org/2000/svg"><path d="M6 40 Q6 28 18 28 L30 28 Q36 22 46 26 Q56 30 56 40 L56 44 L6 44 Z" fill="#6e5248" stroke="#3a0610" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M30 28 Q34 36 44 34" fill="none" stroke="#3a0610" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M6 44 L56 44" stroke="#3a0610" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.4"/></svg></template><template id="tpl-her-3"><svg viewBox="0 0 100 140" role="img" aria-label="Robe framboise" xmlns="http://www.w3.org/2000/svg"><path d="M39 14 L50 36 L61 14 L72 19 L79 36 L68 40 L64 33 L62 56 L72 114 Q50 120 28 114 L38 56 L36 33 L32 40 L21 36 L28 19 Z" fill="#a4405f" stroke="#3a0610" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M38 56 Q50 60 62 56 M62 58 L44 116 M62 57 L70 70 M62 57 L66 74" fill="none" stroke="#3a0610" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg><svg viewBox="0 0 60 60" role="img" aria-label="Accessoire" xmlns="http://www.w3.org/2000/svg"><rect x="8" y="20" width="44" height="26" rx="3" fill="#c9a25a" stroke="#3a0610" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M8 23 L30 36 L52 23" fill="none" stroke="#3a0610" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="30" cy="36" r="2.4" fill="#fbf8f4" stroke="#3a0610" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg></template><template id="tpl-him-3"><svg viewBox="0 0 100 140" role="img" aria-label="Tenue framboise pour lui" xmlns="http://www.w3.org/2000/svg"><path d="M33 74 L67 74 L69 134 L54 134 L50 86 L46 134 L31 134 Z" fill="#e8dcc8" stroke="#3a0610" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M44 9 L56 9 L58 30 L50 50 L42 30 Z" fill="#fbf8f4" stroke="#3a0610" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M48.3 13 L51.7 13 L53.2 34 L50 40 L46.8 34 Z" fill="#a4405f" stroke="#3a0610" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M45 9 L32 14 L23 20 L17 72 L27 73 L30 42 L30 82 L70 82 L70 42 L73 73 L83 72 L77 20 L68 14 L55 9 L50 50 Z" fill="#e8dcc8" stroke="#3a0610" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M45 9 L40 30 L50 50 M55 9 L60 30 L50 50 M30 24 L30 42 M70 24 L70 42" fill="none" stroke="#3a0610" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="50" cy="60" r="1.6" fill="#3a0610"/><circle cx="50" cy="70" r="1.6" fill="#3a0610"/><path d="M58 36 L66 36 L65 33 L62 30.5 L59 33 Z" fill="#a4405f" stroke="#3a0610" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg><svg viewBox="0 0 60 60" role="img" aria-label="Accessoire" xmlns="http://www.w3.org/2000/svg"><path d="M6 40 Q6 28 18 28 L30 28 Q36 22 46 26 Q56 30 56 40 L56 44 L6 44 Z" fill="#8a6a52" stroke="#3a0610" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M30 28 Q34 36 44 34" fill="none" stroke="#3a0610" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M6 44 L56 44" stroke="#3a0610" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.4"/></svg></template><template id="tpl-her-4"><svg viewBox="0 0 100 140" role="img" aria-label="Robe cuivre" xmlns="http://www.w3.org/2000/svg"><path d="M40 10 L38 33 M60 10 L62 33" fill="none" stroke="#3a0610" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M37 33 Q50 41 63 33 L62 58 Q68 84 74 114 Q50 120 26 114 Q32 84 38 58 Z" fill="#c58452" stroke="#3a0610" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M50 72 Q53 95 48 117" fill="none" stroke="#3a0610" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" opacity=".35"/></svg><svg viewBox="0 0 60 60" role="img" aria-label="Accessoire" xmlns="http://www.w3.org/2000/svg"><path d="M8 28 L17 28 Q30 33 44 41 L56 43 L56 47 L42 47 Q28 41 17 36 L15 50 L10 50 Z" fill="#e8dcc8" stroke="#3a0610" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M9 28 Q12 16 20 22 Q21 27 17 29 M38 39 Q44 30 52 42" fill="none" stroke="#c9a25a" stroke-width="4" stroke-linecap="round"/><path d="M9 28 Q12 16 20 22 Q21 27 17 29 M38 39 Q44 30 52 42" fill="none" stroke="#3a0610" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" stroke-width="0.8"/></svg></template><template id="tpl-him-4"><svg viewBox="0 0 100 140" role="img" aria-label="Tenue cuivre pour lui" xmlns="http://www.w3.org/2000/svg"><path d="M33 74 L67 74 L69 134 L54 134 L50 86 L46 134 L31 134 Z" fill="#e8dcc8" stroke="#3a0610" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M44 9 L56 9 L58 30 L50 50 L42 30 Z" fill="#fbf8f4" stroke="#3a0610" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M45 9 L32 14 L23 20 L17 72 L27 73 L30 42 L30 82 L70 82 L70 42 L73 73 L83 72 L77 20 L68 14 L55 9 L50 50 Z" fill="#c58452" stroke="#3a0610" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M45 9 L40 30 L50 50 M55 9 L60 30 L50 50 M30 24 L30 42 M70 24 L70 42" fill="none" stroke="#3a0610" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="50" cy="60" r="1.6" fill="#3a0610"/><circle cx="50" cy="70" r="1.6" fill="#3a0610"/><path d="M58 37 L66 37" fill="none" stroke="#3a0610" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg><svg viewBox="0 0 60 60" role="img" aria-label="Accessoire" xmlns="http://www.w3.org/2000/svg"><path d="M4 24 L56 24 L56 36 L4 36 Z" fill="#6e4a33" stroke="#3a0610" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><rect x="20" y="20" width="16" height="20" rx="2" fill="none" stroke="#c9a25a" stroke-width="3"/><rect x="20" y="20" width="16" height="20" rx="2" fill="none" stroke="#3a0610" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" stroke-width="0.8"/><path d="M28 30 L40 30" stroke="#c9a25a" stroke-width="2.4" stroke-linecap="round"/><circle cx="46" cy="30" r="1.4" fill="#3a0610"/><circle cx="52" cy="30" r="1.4" fill="#3a0610"/></svg></template><template id="tpl-her-5"><svg viewBox="0 0 100 140" role="img" aria-label="Robe olive" xmlns="http://www.w3.org/2000/svg"><path d="M38 10 L44 10 Q50 20 56 10 L62 10 L64 54 Q70 94 80 134 Q50 141 20 134 Q30 94 36 54 Z" fill="#928238" stroke="#3a0610" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M36 54 Q50 59 64 54" fill="none" stroke="#3a0610" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M43 62 L34 134 M57 62 L66 134" fill="none" stroke="#3a0610" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" opacity=".35"/></svg><svg viewBox="0 0 60 60" role="img" aria-label="Accessoire" xmlns="http://www.w3.org/2000/svg"><circle cx="18" cy="14" r="3" fill="#c9a25a" stroke="#3a0610" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M18 17 L18 24" stroke="#3a0610" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M18 24 L23 34 L18 46 L13 34 Z" fill="#c9a25a" stroke="#3a0610" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="42" cy="14" r="3" fill="#c9a25a" stroke="#3a0610" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M42 17 L42 24" stroke="#3a0610" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M42 24 L47 34 L42 46 L37 34 Z" fill="#c9a25a" stroke="#3a0610" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg></template><template id="tpl-him-5"><svg viewBox="0 0 100 140" role="img" aria-label="Tenue olive pour lui" xmlns="http://www.w3.org/2000/svg"><path d="M33 74 L67 74 L69 134 L54 134 L50 86 L46 134 L31 134 Z" fill="#928238" stroke="#3a0610" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M44 9 L56 9 L58 30 L50 50 L42 30 Z" fill="#fbf8f4" stroke="#3a0610" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M45 9 L32 14 L23 20 L17 72 L27 73 L30 42 L30 82 L70 82 L70 42 L73 73 L83 72 L77 20 L68 14 L55 9 L50 50 Z" fill="#928238" stroke="#3a0610" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M45 9 L40 30 L50 50 M55 9 L60 30 L50 50 M30 24 L30 42 M70 24 L70 42" fill="none" stroke="#3a0610" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="50" cy="60" r="1.6" fill="#3a0610"/><circle cx="50" cy="70" r="1.6" fill="#3a0610"/><path d="M58 37 L66 37" fill="none" stroke="#3a0610" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg><svg viewBox="0 0 60 60" role="img" aria-label="Accessoire" xmlns="http://www.w3.org/2000/svg"><path d="M4 24 L56 24 L56 36 L4 36 Z" fill="#6e4a33" stroke="#3a0610" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><rect x="20" y="20" width="16" height="20" rx="2" fill="none" stroke="#c9a25a" stroke-width="3"/><rect x="20" y="20" width="16" height="20" rx="2" fill="none" stroke="#3a0610" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" stroke-width="0.8"/><path d="M28 30 L40 30" stroke="#c9a25a" stroke-width="2.4" stroke-linecap="round"/><circle cx="46" cy="30" r="1.4" fill="#3a0610"/><circle cx="52" cy="30" r="1.4" fill="#3a0610"/></svg></template>
+        </div>
+      </div>
     </div>
   </section>
 
-  <section class="rsvp-sec">
+  <section class="rsvp-sec reveal">
     <div class="wrap">
-      <p class="caps rsvp-kicker">L'invitation officielle suivra</p>
-      <h2 class="rsvp-title" id="rsvp-title">Serez-vous des nôtres&nbsp;?</h2>
-      <p class="rsvp-text" id="rsvp-text">Vos disponibilités, allergies / restrictions alimentaires, nuit au château, petit verre de vin : deux minutes pour nous aider à tout préparer.</p>
-      <a class="cta" id="cta-link" href="rsvp.html">Répondre au questionnaire</a>
+      <p class="caps rsvp-kicker rv" style="--i:0">L'invitation officielle suivra</p>
+      <h2 class="rsvp-title rv wipe" style="--i:1" id="rsvp-title">Serez-vous des nôtres&nbsp;?</h2>
+      <p class="rsvp-text rv" style="--i:2" id="rsvp-text">Vos disponibilités, allergies / restrictions alimentaires, nuit au château, petit verre de vin : deux minutes pour nous aider à tout préparer.</p>
+      <a class="cta rv" style="--i:3" id="cta-link" href="rsvp.html">Répondre au questionnaire</a>
     </div>
   </section>
 </main>
 
 <!-- 4. Footer: appears after the photo -->
 <footer class="foot" id="foot" aria-label="Lola et Romain, 21 août 2027">
-  <img src="logo/logo.svg" width="400" height="520" alt="">
+  <svg class="logo" viewBox="0 0 400 520" width="400" height="520" aria-hidden="true" focusable="false"><g class="lg-draw"><path pathLength="1" d="M56 480V210A144 144 0 0 1 344 210V480Z" fill="none" stroke="#560512" stroke-width="2.4"/><path pathLength="1" d="M66 480V210A134 134 0 0 1 334 210V480Z" fill="none" stroke="#a4405f" stroke-width="1"/><path pathLength="1" d="M120 345H178M222 345H280" stroke="#a4405f" stroke-width="1" fill="none"/><g transform="translate(200 345)" fill="none" stroke="#928238" stroke-width="1.5" stroke-linecap="round"><path pathLength="1" d="M0 0C-7 -10 -20 -10 -22 0"/><path pathLength="1" d="M0 0C7 -10 20 -10 22 0"/></g></g><g class="lg-fill"><path d="M90.40 300.00V299.72H102.76V196.78H90.40V196.50H130.61V196.78H118.25V299.72H137.55Q145.54 299.72 150.79 297.41Q156.03 295.10 159.07 290.93Q162.12 286.75 163.47 281.13Q164.82 275.50 165.04 268.95H165.31V300.00Z" fill="#3a0610"/><path d="M250.44 247.01V246.73H270.95Q277.57 246.73 282.15 243.78Q286.72 240.82 289.09 235.29Q291.45 229.75 291.45 222.03Q291.45 214.32 289.09 208.64Q286.72 202.97 282.13 199.87Q277.54 196.78 270.95 196.78H225.60V196.50H271.92Q282.62 196.50 290.65 199.16Q298.68 201.81 303.12 207.44Q307.57 213.06 307.57 222.03Q307.57 231.00 303.40 236.50Q299.23 241.99 291.27 244.50Q283.31 247.01 271.91 247.01ZM225.60 300.00V299.72H270.61V300.00ZM240.33 299.86V196.64H255.82V299.86ZM305.72 300.79Q299.43 300.79 295.89 298.53Q292.36 296.27 290.73 292.42Q289.11 288.57 288.68 283.79Q288.25 279.01 288.19 273.91Q288.13 268.80 287.67 264.02Q287.22 259.24 285.60 255.39Q283.98 251.53 280.39 249.27Q276.79 247.01 270.44 247.01H250.44V246.73H275.53Q285.55 246.73 291.43 249.63Q297.31 252.52 300.19 257.24Q303.08 261.97 304.01 267.66Q304.94 273.35 304.97 279.03Q304.99 284.72 305.13 289.45Q305.27 294.18 306.58 297.07Q307.90 299.96 311.56 299.96Q313.76 299.96 315.74 299.46Q317.71 298.96 319.16 298.27L319.30 298.40Q317.65 299.30 314.19 300.04Q310.74 300.79 305.72 300.79Z" fill="#3a0610"/><path d="M208.83 288.58Q205.67 288.58 203.78 287.14Q201.90 285.71 200.77 282.72L192.21 260.77Q191.49 258.94 191.13 257.32Q190.76 255.69 190.76 254.19Q190.76 251.29 192.47 248.97Q194.19 246.65 197.20 245.28Q200.22 243.92 204.13 243.92Q206.02 243.92 207.74 244.40Q209.47 244.88 210.82 245.79Q212.17 246.70 212.95 248.05Q213.73 249.40 213.73 251.14Q213.73 253.34 212.47 255.06Q211.21 256.77 209.11 258.12Q207.00 259.46 204.47 260.57Q201.93 261.67 199.38 262.68L199.35 262.60Q202.07 261.41 204.07 259.57Q206.08 257.72 207.19 255.62Q208.31 253.52 208.31 251.58Q208.31 249.78 208.02 248.05Q207.73 246.33 206.84 245.18Q205.96 244.04 204.13 244.04Q201.70 244.04 200.07 245.28Q198.45 246.53 197.64 248.37Q196.82 250.21 196.82 252.04Q196.82 253.55 197.36 255.62Q197.90 257.69 199.09 260.77L208.08 284.20Q208.40 285.04 208.83 285.87Q209.27 286.69 209.98 287.25Q210.69 287.80 211.85 287.80Q213.41 287.80 215.05 286.64Q216.69 285.48 217.33 283.85L217.47 283.91Q216.66 285.82 214.47 287.20Q212.28 288.58 208.83 288.58ZM190.82 288.58Q186.67 288.58 183.83 287.36Q180.99 286.14 179.54 283.93Q178.09 281.71 178.09 278.72Q178.09 275.41 179.41 273.27Q180.73 271.12 182.99 269.70Q185.25 268.28 188.12 267.18Q191.00 266.08 194.13 264.83L194.16 264.89Q191.34 266.22 189.15 268.18Q186.96 270.14 185.72 272.63Q184.47 275.12 184.47 278.17Q184.47 279.56 184.80 281.27Q185.14 282.98 185.95 284.56Q186.76 286.14 188.23 287.16Q189.69 288.17 191.95 288.17Q196.36 288.17 200.72 286.72Q205.09 285.27 208.99 282.88Q212.89 280.49 215.91 277.62Q218.92 274.75 220.66 271.83Q222.40 268.92 222.40 266.48H222.46Q222.46 267.21 221.88 267.74Q221.30 268.28 220.39 268.57Q219.47 268.86 218.46 268.86Q217.30 268.86 216.41 268.38Q215.53 267.90 215.02 267.09Q214.51 266.28 214.51 265.26Q214.51 264.37 214.96 263.63Q215.41 262.89 216.23 262.42Q217.04 261.96 218.11 261.96Q219.50 261.96 220.49 262.54Q221.47 263.12 222.00 264.13Q222.52 265.15 222.52 266.48Q222.52 268.92 220.78 271.86Q219.04 274.81 215.96 277.75Q212.89 280.69 208.86 283.14Q204.83 285.59 200.22 287.09Q195.61 288.58 190.82 288.58Z" fill="#560512"/><g transform="translate(200 345)"><ellipse cx="-17" cy="-4" rx="4.6" ry="2.8" fill="#928238" transform="rotate(-28 -17 -4)"/><ellipse cx="17" cy="-4" rx="4.6" ry="2.8" fill="#928238" transform="rotate(28 17 -4)"/><circle r="3" fill="#a4405f"/></g><path d="M109.71 381.50V392.00H116.04V390.12H111.85V381.50ZM122.84 386.75Q122.84 385.74 123.26 384.96Q123.68 384.18 124.42 383.73Q125.15 383.29 126.12 383.29Q127.11 383.29 127.85 383.73Q128.58 384.18 128.99 384.96Q129.40 385.74 129.40 386.75Q129.40 387.75 128.98 388.54Q128.57 389.32 127.83 389.77Q127.10 390.21 126.12 390.21Q125.15 390.21 124.42 389.77Q123.68 389.32 123.26 388.54Q122.84 387.75 122.84 386.75ZM120.57 386.75Q120.57 387.94 120.98 388.95Q121.39 389.97 122.14 390.71Q122.88 391.45 123.90 391.87Q124.92 392.28 126.12 392.28Q127.33 392.28 128.35 391.87Q129.36 391.45 130.10 390.71Q130.85 389.97 131.26 388.95Q131.67 387.94 131.67 386.75Q131.67 385.55 131.26 384.55Q130.84 383.55 130.09 382.82Q129.34 382.09 128.33 381.69Q127.32 381.29 126.12 381.29Q124.94 381.29 123.93 381.69Q122.92 382.09 122.16 382.82Q121.41 383.55 120.99 384.55Q120.57 385.55 120.57 386.75ZM137.24 381.50V392.00H143.57V390.12H139.38V381.50ZM150.15 389.62H155.70L155.44 387.92H150.41ZM152.90 384.90 154.48 388.56 154.45 389.09 155.80 392.00H158.22L152.90 380.88L147.57 392.00H149.99L151.37 389.00L151.33 388.52ZM182.27 386.37 187.34 392.00H189.58L184.03 385.88Q183.47 385.26 183.07 384.81Q182.68 384.35 182.68 383.89Q182.68 383.46 182.96 383.16Q183.24 382.85 183.79 382.85Q184.13 382.85 184.37 383.00Q184.61 383.14 184.74 383.38Q184.87 383.61 184.87 383.90Q184.87 384.34 184.42 384.81Q183.96 385.28 183.12 385.71Q182.81 385.86 182.35 386.05Q181.89 386.24 181.40 386.49Q180.91 386.75 180.49 387.12Q180.06 387.49 179.79 388.00Q179.53 388.51 179.53 389.21Q179.53 390.13 180.02 390.80Q180.51 391.46 181.32 391.82Q182.14 392.18 183.09 392.18Q184.17 392.18 185.09 391.81Q186.00 391.43 186.77 390.82Q187.55 390.22 188.19 389.47Q188.83 388.72 189.35 387.99L188.01 387.00Q187.53 387.71 186.99 388.35Q186.45 388.98 185.86 389.47Q185.27 389.95 184.63 390.24Q184.00 390.52 183.33 390.52Q182.79 390.52 182.39 390.33Q182.00 390.14 181.78 389.80Q181.56 389.47 181.56 389.04Q181.56 388.55 181.82 388.22Q182.07 387.89 182.48 387.65Q182.88 387.40 183.34 387.19Q183.80 386.97 184.20 386.72Q184.80 386.33 185.26 386.00Q185.71 385.67 186.03 385.33Q186.34 384.98 186.50 384.61Q186.67 384.23 186.67 383.75Q186.67 383.12 186.33 382.56Q186.00 382.00 185.36 381.63Q184.72 381.27 183.80 381.27Q182.87 381.27 182.19 381.62Q181.51 381.96 181.15 382.54Q180.78 383.12 180.78 383.79Q180.78 384.33 181.02 384.78Q181.26 385.24 181.61 385.62Q181.96 386.01 182.27 386.37ZM214.07 387.11 217.22 392.00H219.76L216.33 387.11ZM211.68 381.50V392.00H213.82V381.50ZM213.00 383.33H215.08Q215.64 383.33 216.05 383.52Q216.47 383.70 216.69 384.05Q216.92 384.40 216.92 384.91Q216.92 385.40 216.69 385.76Q216.47 386.11 216.05 386.30Q215.64 386.48 215.08 386.48H213.00V388.19H215.21Q216.45 388.19 217.32 387.77Q218.20 387.35 218.66 386.59Q219.13 385.84 219.13 384.84Q219.13 383.84 218.66 383.09Q218.20 382.34 217.32 381.92Q216.45 381.50 215.21 381.50H213.00ZM226.55 386.75Q226.55 385.74 226.97 384.96Q227.39 384.18 228.13 383.73Q228.86 383.29 229.83 383.29Q230.83 383.29 231.56 383.73Q232.29 384.18 232.70 384.96Q233.11 385.74 233.11 386.75Q233.11 387.75 232.69 388.54Q232.28 389.32 231.54 389.77Q230.81 390.21 229.83 390.21Q228.86 390.21 228.13 389.77Q227.39 389.32 226.97 388.54Q226.55 387.75 226.55 386.75ZM224.28 386.75Q224.28 387.94 224.69 388.95Q225.10 389.97 225.85 390.71Q226.59 391.45 227.61 391.87Q228.63 392.28 229.83 392.28Q231.04 392.28 232.06 391.87Q233.07 391.45 233.81 390.71Q234.56 389.97 234.97 388.95Q235.38 387.94 235.38 386.75Q235.38 385.55 234.97 384.55Q234.55 383.55 233.80 382.82Q233.05 382.09 232.04 381.69Q231.03 381.29 229.83 381.29Q228.65 381.29 227.64 381.69Q226.63 382.09 225.87 382.82Q225.12 383.55 224.70 384.55Q224.28 385.55 224.28 386.75ZM243.26 386.11 246.30 391.02 249.34 386.11 250.02 392.00H252.26L250.70 380.98L246.30 387.75L241.91 380.98L240.35 392.00H242.59ZM259.29 389.62H264.84L264.58 387.92H259.55ZM262.04 384.90 263.62 388.56 263.59 389.09 264.94 392.00H267.36L262.04 380.88L256.71 392.00H259.13L260.51 389.00L260.47 388.52ZM272.40 381.50V392.00H274.58V381.50ZM288.21 381.50V388.00L280.74 380.98V392.00H282.82V385.50L290.29 392.52V381.50Z" fill="#560512"/><path d="M123.98 436.00V434.28L129.33 429.64Q130.78 428.39 131.42 426.78Q132.06 425.17 132.06 423.48Q132.06 422.22 131.63 421.19Q131.19 420.16 130.43 419.54Q129.66 418.92 128.67 418.92Q127.37 418.92 126.36 419.51Q125.35 420.09 124.82 421.18Q124.30 422.27 124.46 423.78H124.30Q124.30 423.42 124.54 423.11Q124.78 422.80 125.15 422.61Q125.53 422.42 125.96 422.42Q126.36 422.42 126.71 422.60Q127.07 422.79 127.30 423.12Q127.53 423.45 127.53 423.90Q127.53 424.41 127.32 424.78Q127.10 425.15 126.73 425.35Q126.35 425.55 125.90 425.55Q125.45 425.55 125.10 425.33Q124.75 425.10 124.53 424.70Q124.32 424.30 124.28 423.78Q124.11 422.17 124.72 420.99Q125.32 419.81 126.57 419.17Q127.81 418.52 129.55 418.52Q131.21 418.52 132.38 419.13Q133.54 419.74 134.14 420.73Q134.75 421.73 134.75 422.90Q134.75 423.79 134.46 424.53Q134.17 425.27 133.70 425.88Q133.23 426.49 132.68 427.00Q132.12 427.51 131.60 427.95L125.20 433.54H135.05V431.82H135.22V436.00ZM141.54 435.94V418.92H138.95V418.75H144.12V435.94ZM138.56 436.00V435.83H146.65V436.00ZM158.79 428.18Q158.36 428.18 158.01 427.97Q157.65 427.76 157.44 427.40Q157.22 427.04 157.22 426.61Q157.22 426.17 157.44 425.81Q157.65 425.45 158.01 425.24Q158.36 425.02 158.79 425.02Q159.23 425.02 159.59 425.24Q159.95 425.45 160.16 425.81Q160.37 426.17 160.37 426.61Q160.37 427.04 160.16 427.40Q159.95 427.76 159.59 427.97Q159.23 428.18 158.79 428.18ZM177.00 436.23Q175.58 436.23 174.41 435.55Q173.24 434.87 172.40 433.65Q171.57 432.44 171.12 430.83Q170.66 429.23 170.66 427.38Q170.66 425.52 171.15 423.92Q171.63 422.31 172.49 421.10Q173.35 419.88 174.50 419.20Q175.66 418.52 177.00 418.52Q178.35 418.52 179.50 419.20Q180.65 419.88 181.51 421.10Q182.38 422.31 182.86 423.92Q183.34 425.52 183.34 427.38Q183.34 429.23 182.89 430.83Q182.43 432.44 181.60 433.65Q180.76 434.87 179.60 435.55Q178.43 436.23 177.00 436.23ZM177.00 436.07Q178.09 436.07 178.74 435.33Q179.40 434.59 179.74 433.35Q180.08 432.11 180.20 430.55Q180.31 429.00 180.31 427.38Q180.31 425.74 180.17 424.19Q180.02 422.64 179.67 421.40Q179.31 420.16 178.66 419.42Q178.01 418.68 177.00 418.68Q176.01 418.68 175.36 419.42Q174.72 420.16 174.35 421.40Q173.99 422.64 173.84 424.19Q173.70 425.74 173.70 427.38Q173.70 429.00 173.81 430.55Q173.93 432.11 174.27 433.35Q174.61 434.59 175.27 435.33Q175.92 436.07 177.00 436.07ZM192.11 436.23Q189.27 436.23 187.91 434.97Q186.54 433.70 186.54 431.63Q186.54 429.68 187.74 428.48Q188.94 427.28 191.45 427.14Q189.27 426.99 188.14 425.94Q187.00 424.89 187.00 423.12Q187.00 421.85 187.58 420.81Q188.16 419.76 189.30 419.14Q190.44 418.52 192.11 418.52Q193.78 418.52 194.92 419.14Q196.06 419.76 196.64 420.81Q197.22 421.85 197.22 423.12Q197.22 424.89 196.09 425.94Q194.96 426.99 192.77 427.14Q195.28 427.28 196.48 428.48Q197.68 429.68 197.68 431.63Q197.68 433.70 196.32 434.97Q194.97 436.23 192.11 436.23ZM192.11 436.06Q193.17 436.06 193.80 435.41Q194.44 434.77 194.71 433.76Q194.99 432.74 194.99 431.63Q194.99 430.52 194.71 429.51Q194.44 428.51 193.80 427.87Q193.17 427.24 192.11 427.24Q191.05 427.24 190.42 427.87Q189.79 428.51 189.51 429.51Q189.23 430.52 189.23 431.63Q189.23 432.74 189.51 433.76Q189.79 434.77 190.42 435.41Q191.05 436.06 192.11 436.06ZM192.11 427.04Q193.04 427.04 193.57 426.49Q194.09 425.95 194.31 425.06Q194.53 424.17 194.53 423.12Q194.53 422.35 194.41 421.57Q194.29 420.79 194.02 420.13Q193.74 419.48 193.27 419.09Q192.81 418.69 192.11 418.69Q191.41 418.69 190.95 419.09Q190.48 419.48 190.20 420.13Q189.93 420.79 189.81 421.57Q189.69 422.35 189.69 423.12Q189.69 424.17 189.91 425.06Q190.13 425.95 190.66 426.49Q191.18 427.04 192.11 427.04ZM209.59 428.18Q209.16 428.18 208.80 427.97Q208.45 427.76 208.23 427.40Q208.02 427.04 208.02 426.61Q208.02 426.17 208.23 425.81Q208.45 425.45 208.80 425.24Q209.16 425.02 209.59 425.02Q210.02 425.02 210.38 425.24Q210.74 425.45 210.95 425.81Q211.16 426.17 211.16 426.61Q211.16 427.04 210.95 427.40Q210.74 427.76 210.38 427.97Q210.02 428.18 209.59 428.18ZM221.46 436.00V434.28L226.81 429.64Q228.26 428.39 228.90 426.78Q229.54 425.17 229.54 423.48Q229.54 422.22 229.10 421.19Q228.67 420.16 227.90 419.54Q227.13 418.92 226.14 418.92Q224.85 418.92 223.83 419.51Q222.82 420.09 222.30 421.18Q221.77 422.27 221.94 423.78H221.78Q221.78 423.42 222.01 423.11Q222.25 422.80 222.63 422.61Q223.01 422.42 223.44 422.42Q223.83 422.42 224.19 422.60Q224.54 422.79 224.78 423.12Q225.01 423.45 225.01 423.90Q225.01 424.41 224.79 424.78Q224.57 425.15 224.20 425.35Q223.83 425.55 223.38 425.55Q222.93 425.55 222.57 425.33Q222.22 425.10 222.01 424.70Q221.80 424.30 221.75 423.78Q221.59 422.17 222.19 420.99Q222.80 419.81 224.04 419.17Q225.29 418.52 227.03 418.52Q228.69 418.52 229.85 419.13Q231.01 419.74 231.62 420.73Q232.22 421.73 232.22 422.90Q232.22 423.79 231.93 424.53Q231.64 425.27 231.17 425.88Q230.71 426.49 230.15 427.00Q229.60 427.51 229.07 427.95L222.68 433.54H232.52V431.82H232.69V436.00ZM242.14 436.23Q240.71 436.23 239.54 435.55Q238.38 434.87 237.54 433.65Q236.71 432.44 236.25 430.83Q235.80 429.23 235.80 427.38Q235.80 425.52 236.28 423.92Q236.76 422.31 237.63 421.10Q238.49 419.88 239.64 419.20Q240.79 418.52 242.14 418.52Q243.48 418.52 244.64 419.20Q245.79 419.88 246.65 421.10Q247.51 422.31 248.00 423.92Q248.48 425.52 248.48 427.38Q248.48 429.23 248.02 430.83Q247.57 432.44 246.74 433.65Q245.90 434.87 244.73 435.55Q243.57 436.23 242.14 436.23ZM242.14 436.07Q243.23 436.07 243.88 435.33Q244.53 434.59 244.88 433.35Q245.22 432.11 245.33 430.55Q245.45 429.00 245.45 427.38Q245.45 425.74 245.30 424.19Q245.16 422.64 244.80 421.40Q244.44 420.16 243.80 419.42Q243.15 418.68 242.14 418.68Q241.14 418.68 240.50 419.42Q239.85 420.16 239.49 421.40Q239.13 422.64 238.98 424.19Q238.83 425.74 238.83 427.38Q238.83 429.00 238.95 430.55Q239.06 432.11 239.40 433.35Q239.74 434.59 240.40 435.33Q241.06 436.07 242.14 436.07ZM251.68 436.00V434.28L257.03 429.64Q258.48 428.39 259.12 426.78Q259.76 425.17 259.76 423.48Q259.76 422.22 259.32 421.19Q258.89 420.16 258.12 419.54Q257.36 418.92 256.37 418.92Q255.07 418.92 254.06 419.51Q253.04 420.09 252.52 421.18Q251.99 422.27 252.16 423.78H252.00Q252.00 423.42 252.24 423.11Q252.47 422.80 252.85 422.61Q253.23 422.42 253.66 422.42Q254.05 422.42 254.41 422.60Q254.77 422.79 255.00 423.12Q255.23 423.45 255.23 423.90Q255.23 424.41 255.01 424.78Q254.79 425.15 254.42 425.35Q254.05 425.55 253.60 425.55Q253.15 425.55 252.79 425.33Q252.44 425.10 252.23 424.70Q252.02 424.30 251.98 423.78Q251.81 422.17 252.41 420.99Q253.02 419.81 254.26 419.17Q255.51 418.52 257.25 418.52Q258.91 418.52 260.07 419.13Q261.24 419.74 261.84 420.73Q262.45 421.73 262.45 422.90Q262.45 423.79 262.15 424.53Q261.86 425.27 261.40 425.88Q260.93 426.49 260.37 427.00Q259.82 427.51 259.29 427.95L252.90 433.54H262.74V431.82H262.92V436.00ZM270.55 436.23Q269.81 436.23 269.32 435.74Q268.84 435.24 268.84 434.16Q268.84 433.48 269.14 432.70Q269.44 431.93 269.92 431.09Q270.41 430.24 270.96 429.35Q271.51 428.45 272.02 427.50Q272.46 426.70 272.99 425.63Q273.53 424.57 274.09 423.44Q274.66 422.32 275.15 421.32H266.19V423.05H266.02V418.75H276.71Q276.71 418.75 276.42 419.35Q276.12 419.94 275.63 420.92Q275.14 421.90 274.55 423.07Q273.96 424.23 273.37 425.40Q272.77 426.56 272.27 427.50Q271.73 428.55 271.37 429.18Q271.02 429.80 270.85 430.24Q270.68 430.68 270.68 431.16Q270.68 431.77 270.91 432.18Q271.14 432.58 271.45 432.92Q271.75 433.25 271.98 433.62Q272.21 433.99 272.21 434.50Q272.21 435.21 271.80 435.72Q271.38 436.23 270.55 436.23Z" fill="#3a0610"/></g></svg>
   <p class="foot-names">Lola &amp; Romain</p>
   <p class="foot-date">21 · 08 · 2027</p>
 </footer>
@@ -302,13 +445,29 @@
   (function(){
     const target = new Date("2027-08-21T00:00:00+02:00").getTime();
     const el = {d:"cd-days",h:"cd-hours",m:"cd-mins",s:"cd-secs"};
-    for (const k in el) el[k] = document.getElementById(el[k]);
+    for (const k in el) {
+      const box = document.getElementById(el[k]);
+      box.textContent = "";
+      el[k] = box.appendChild(document.createElement("span"));
+      el[k].textContent = "–";
+    }
+    const motion = document.documentElement.classList.contains("anim");
+    function set(key, value){
+      value = String(value);
+      const node = el[key];
+      if (node.textContent === value) return;
+      node.textContent = value;
+      if (!motion) return;
+      node.classList.remove("tick");
+      void node.offsetWidth;
+      node.classList.add("tick");
+    }
     function tick(){
       const diff = Math.max(0, target - Date.now());
-      el.d.textContent = Math.floor(diff / 86400000);
-      el.h.textContent = String(Math.floor((diff % 86400000) / 3600000)).padStart(2,"0");
-      el.m.textContent = String(Math.floor((diff % 3600000) / 60000)).padStart(2,"0");
-      el.s.textContent = String(Math.floor((diff % 60000) / 1000)).padStart(2,"0");
+      set("d", Math.floor(diff / 86400000));
+      set("h", String(Math.floor((diff % 86400000) / 3600000)).padStart(2,"0"));
+      set("m", String(Math.floor((diff % 3600000) / 60000)).padStart(2,"0"));
+      set("s", String(Math.floor((diff % 60000) / 1000)).padStart(2,"0"));
     }
     tick(); setInterval(tick, 1000);
   })();
@@ -348,8 +507,95 @@
     const hero = document.getElementById("hero");
     if (!("IntersectionObserver" in window)) { foot.classList.add("is-visible"); return; }
     new IntersectionObserver(entries => {
-      foot.classList.toggle("is-visible", entries[0].intersectionRatio < 0.3);
+      const show = entries[0].intersectionRatio < 0.3;
+      foot.classList.toggle("is-visible", show);
+      if (show && !foot.classList.contains("is-drawn")) setTimeout(() => foot.classList.add("is-drawn"), 200);
     }, {threshold:[0, 0.15, 0.3, 0.5, 1]}).observe(hero);
+  })();
+
+
+  /* letters: split a title into letters that rise one after the other */
+  function splitLetters(el, startMs, stepMs){
+    let k = 0;
+    const label = el.textContent.replace(/\s*&\s*/g, " & ").replace(/\s+/g, " ").trim();
+    [...el.childNodes].forEach(node => {
+      if (node.nodeType === 3) {
+        const frag = document.createDocumentFragment();
+        [...node.textContent].forEach(c => {
+          if (c.trim() === "") { frag.appendChild(document.createTextNode(c)); return; }
+          const sp = document.createElement("span");
+          sp.className = "ch"; sp.textContent = c; sp.setAttribute("aria-hidden", "true");
+          sp.style.setProperty("--d", (startMs + k++ * stepMs) + "ms");
+          frag.appendChild(sp);
+        });
+        node.replaceWith(frag);
+      } else if (node.nodeType === 1) {
+        node.classList.add("ch"); node.setAttribute("aria-hidden", "true");
+        node.style.setProperty("--d", (startMs + k++ * stepMs) + "ms");
+      }
+    });
+    if (!el.hasAttribute("aria-hidden")) el.setAttribute("aria-label", label);
+    el.classList.add("split");
+  }
+
+  (function(){
+    if (!document.documentElement.classList.contains("anim")) return;
+    splitLetters(document.querySelector(".name.lola"), 150, 75);
+    splitLetters(document.querySelector(".name.romain"), 520, 75);
+    /* parallax: photo and names drift apart while the hero scrolls away */
+    const frame = document.querySelector(".hero-frame");
+    let queued = false;
+    function apply(){ queued = false; frame.style.setProperty("--p", Math.min(window.scrollY, frame.offsetHeight).toFixed(1)); }
+    window.addEventListener("scroll", () => { if (!queued) { queued = true; requestAnimationFrame(apply); } }, {passive:true});
+  })();
+
+
+  /* dress code: outfit ideas on hover, focus or tap */
+  (function(){
+    const btns = document.querySelectorAll(".sw-btn");
+    const body = document.getElementById("outfit-body");
+    const hint = document.getElementById("outfit-hint");
+    function show(b){
+      if (b.classList.contains("is-active")) return;
+      btns.forEach(x => { x.classList.toggle("is-active", x === b); x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+      document.getElementById("outfit-name").textContent = b.dataset.name;
+      document.getElementById("outfit-her").textContent = b.dataset.her;
+      document.getElementById("outfit-him").textContent = b.dataset.him;
+      document.getElementById("outfit-her-pic").innerHTML = document.getElementById("tpl-her-" + b.dataset.k).innerHTML;
+      document.getElementById("outfit-him-pic").innerHTML = document.getElementById("tpl-him-" + b.dataset.k).innerHTML;
+      hint.hidden = true; body.hidden = false;
+      body.classList.remove("is-swap"); void body.offsetWidth; body.classList.add("is-swap");
+    }
+    btns.forEach(b => {
+      b.setAttribute("aria-pressed", "false");
+      b.addEventListener("mouseenter", () => show(b));
+      b.addEventListener("focus", () => show(b));
+      b.addEventListener("click", () => show(b));
+    });
+  })();
+
+  /* sections: reveal once, in cascade, as they scroll into view */
+  (function(){
+    if (!document.documentElement.classList.contains("anim")) return;
+    const sectionsObserver = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (!e.isIntersecting) return;
+        e.target.classList.add("is-in");
+        sectionsObserver.unobserve(e.target);
+      });
+    }, {threshold:0.15, rootMargin:"0px 0px -8% 0px"});
+    document.querySelectorAll(".reveal").forEach(s => sectionsObserver.observe(s));
+  })();
+
+  /* scroll cue: gone for good at the first scroll */
+  (function(){
+    const cue = document.getElementById("scroll-cue");
+    function hide(){
+      if (window.scrollY < 12) return;
+      cue.classList.add("is-gone");
+      window.removeEventListener("scroll", hide);
+    }
+    window.addEventListener("scroll", hide, {passive:true});
   })();
 </script>
 </body>

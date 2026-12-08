@@ -474,6 +474,109 @@
     .people .person + .person{border-top:0;padding-top:0;}
     .nav{max-width:420px;margin-inline:auto;}
   }
+
+  /* ===== Animations (sobres) ===== */
+  @keyframes fade{from{opacity:0;}to{opacity:1;}}
+  @keyframes drawx{from{transform:scaleX(0);}to{transform:none;}}
+  @keyframes draw{from{stroke-dashoffset:1;}to{stroke-dashoffset:0;}}
+  @keyframes up{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:none;}}
+
+  /* En-tête : mêmes gestes que la page d'accueil */
+  .mh-names{animation:mh-rise 1.2s cubic-bezier(.22,.8,.2,1) 0.15s both;}
+  @keyframes mh-rise{from{opacity:0;transform:translateY(calc(-50% + 30px));}to{opacity:1;transform:translateY(-50%);}}
+  .mh-top,.mh-date{animation:fade 1.4s ease 0.45s both;}
+  .mh-date::before{transform-origin:right center;animation:drawx 1.1s cubic-bezier(.22,.8,.2,1) 1s both;}
+  .mh-date::after{transform-origin:left center;animation:drawx 1.1s cubic-bezier(.22,.8,.2,1) 1s both;}
+  h1#page-title,.sub{animation:up 900ms cubic-bezier(.22,.8,.2,1) both;}
+  h1#page-title{animation-delay:0.5s;}
+  .sub{animation-delay:0.65s;}
+
+  /* Rameau d'olivier : il se dessine au trait */
+  .divider line{transform-box:fill-box;animation:drawx 900ms cubic-bezier(.22,.8,.2,1) 0.9s both;}
+  .divider line:first-child{transform-origin:right center;}
+  .divider line:nth-child(2){transform-origin:left center;}
+  .divider path{stroke-dasharray:1;animation:draw 1100ms cubic-bezier(.45,0,.2,1) 1.35s both;}
+  .divider ellipse,.divider circle{animation:fade 700ms ease 2.1s both;}
+
+  /* Progression : un filet qui se remplit */
+  .progress-line{display:block;width:120px;height:1px;margin:10px auto 0;background:rgba(162,138,130,0.45);overflow:hidden;}
+  .progress-line i{display:block;height:100%;width:100%;background:var(--rose);transform-origin:left center;transform:scaleX(0);transition:transform 700ms cubic-bezier(.22,.8,.2,1);}
+
+  /* Changement d'étape */
+  .step.enter-next{animation:from-right 340ms cubic-bezier(.22,.8,.2,1) both;}
+  .step.enter-back{animation:from-left 340ms cubic-bezier(.22,.8,.2,1) both;}
+  .step.enter-fade{animation:fade 340ms ease both;}
+  @keyframes from-right{from{opacity:0;transform:translateX(28px);}to{opacity:1;transform:none;}}
+  @keyframes from-left{from{opacity:0;transform:translateX(-28px);}to{opacity:1;transform:none;}}
+
+  /* Blocs qui apparaissent selon les réponses */
+  .is-opening{animation:open 420ms cubic-bezier(.22,.8,.2,1) both;}
+  @keyframes open{from{opacity:0;transform:translateY(-6px);}to{opacity:1;transform:none;}}
+
+  /* Écran « Merci ! » */
+  #confirm .mark{animation:mark 1s cubic-bezier(.22,.8,.2,1) both;}
+  @keyframes mark{from{opacity:0;transform:rotate(-90deg) scale(0.6);}to{opacity:1;transform:none;}}
+  #confirm > :not(.mark){animation:up 800ms cubic-bezier(.22,.8,.2,1) both;}
+  #confirm > :nth-child(2){animation-delay:0.35s;}
+  #confirm > :nth-child(3){animation-delay:0.5s;}
+  #confirm > :nth-child(4){animation-delay:0.65s;}
+  #confirm > :nth-child(5){animation-delay:0.8s;}
+
+  /* Hôtels à proximité */
+  .hotels{border-top:1px solid rgba(162,138,130,0.45);padding-top:16px;display:flex;flex-direction:column;gap:10px;}
+  .hotels-intro{margin:0;font-size:0.92rem;line-height:1.5;color:var(--ink-soft);}
+  .hotels-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;}
+  .hotels-list li{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;}
+  .hotels-list a{color:var(--burgundy);font-weight:600;text-decoration:none;border-bottom:1px solid var(--line);}
+  .hotels-list a:hover{border-bottom-color:var(--burgundy);}
+  .hotels-list span{font-size:0.85rem;color:var(--ink-soft);}
+
+  /* Allergies : champ sur plusieurs lignes pour que le texte ne soit jamais coupé */
+  fieldset.rect textarea.p-allergies{
+    display:block;width:100%;min-height:0;resize:none;overflow:hidden;
+    background:transparent;border:0;border-bottom:1px solid var(--ink);border-radius:0;
+    padding:11px 2px;line-height:1.4;
+  }
+
+
+  /* Lettres qui montent une à une, du flou au net */
+  .anim .split{animation:none !important;opacity:1;}
+  .anim .split .ch{display:inline-block;animation:letter 1.3s cubic-bezier(.22,.8,.2,1) var(--d, 0ms) both;}
+  @keyframes letter{from{opacity:0;transform:translateY(0.32em);filter:blur(10px);}to{opacity:1;transform:none;filter:none;}}
+
+  /* Réponses Oui / Non : la couleur se remplit de gauche à droite */
+  .pillgroup label,fieldset.rect .pillgroup label,.person .pillgroup label{
+    background:linear-gradient(var(--burgundy), var(--burgundy)) left center / 0% 100% no-repeat transparent;
+    transition:background-size 380ms cubic-bezier(.22,.8,.2,1), color 250ms ease, border-color 250ms ease;
+  }
+  .pillgroup input:checked + label,fieldset.rect .pillgroup input:checked + label,.person .pillgroup input:checked + label{
+    background:linear-gradient(var(--burgundy), var(--burgundy)) left center / 100% 100% no-repeat transparent;
+  }
+  .btn-main,button[type="submit"]{background:linear-gradient(var(--burgundy-strong), var(--burgundy-strong)) left center / 0% 100% no-repeat var(--burgundy);transition:background-size 450ms cubic-bezier(.22,.8,.2,1), transform 120ms ease;}
+  .btn-main:hover,button[type="submit"]:hover{background:linear-gradient(var(--burgundy-strong), var(--burgundy-strong)) left center / 100% 100% no-repeat var(--burgundy);}
+  .add-person,.btn-all{background:linear-gradient(var(--burgundy), var(--burgundy)) left center / 0% 100% no-repeat transparent;transition:background-size 400ms cubic-bezier(.22,.8,.2,1), color 250ms ease;}
+  .add-person:hover,.btn-all:hover{background:linear-gradient(var(--burgundy), var(--burgundy)) left center / 100% 100% no-repeat transparent;}
+
+  .is-opening{animation:open 420ms cubic-bezier(.22,.8,.2,1) both !important;}
+
+  /* À chaque étape, les blocs arrivent en cascade */
+  .step[class*="enter-"] > *{animation:up 600ms cubic-bezier(.22,.8,.2,1) both;}
+  .step[class*="enter-"] > :nth-child(2){animation-delay:70ms;}
+  .step[class*="enter-"] > :nth-child(3){animation-delay:140ms;}
+  .step[class*="enter-"] > :nth-child(4){animation-delay:210ms;}
+  .step[class*="enter-"] > :nth-child(5){animation-delay:280ms;}
+  .step[class*="enter-"] > :nth-child(n+6){animation-delay:350ms;}
+  /* Premier affichage du formulaire : même cascade */
+  .first-load .step[data-step="1"]:not([class*="enter-"]) > *{animation:up 800ms cubic-bezier(.22,.8,.2,1) both;}
+  .first-load .step[data-step="1"]:not([class*="enter-"]) > :nth-child(1){animation-delay:0.9s;}
+  .first-load .step[data-step="1"]:not([class*="enter-"]) > :nth-child(2){animation-delay:1s;}
+  .first-load .step[data-step="1"]:not([class*="enter-"]) > :nth-child(3){animation-delay:1.1s;}
+  .first-load .step[data-step="1"]:not([class*="enter-"]) > :nth-child(4){animation-delay:1.2s;}
+  .first-load .step[data-step="1"]:not([class*="enter-"]) > :nth-child(n+5){animation-delay:1.3s;}
+
+  @media (prefers-reduced-motion: reduce){
+    *,*::before,*::after{animation:none !important;}
+  }
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -498,8 +601,8 @@
       <line x1="0" y1="13" x2="58" y2="13" stroke="var(--rose)" stroke-width="1"/>
       <line x1="92" y1="13" x2="150" y2="13" stroke="var(--rose)" stroke-width="1"/>
       <g transform="translate(75 13)">
-        <path d="M0 0 C -6 -8, -16 -8, -18 0" stroke="var(--olive)" stroke-width="1.3" fill="none"/>
-        <path d="M0 0 C 6 -8, 16 -8, 18 0" stroke="var(--olive)" stroke-width="1.3" fill="none"/>
+        <path pathLength="1" d="M0 0 C -6 -8, -16 -8, -18 0" stroke="var(--olive)" stroke-width="1.3" fill="none"/>
+        <path pathLength="1" d="M0 0 C 6 -8, 16 -8, 18 0" stroke="var(--olive)" stroke-width="1.3" fill="none"/>
         <ellipse cx="-14" cy="-3" rx="3.4" ry="2.4" fill="var(--olive)" transform="rotate(-28 -14 -3)"/>
         <ellipse cx="14" cy="-3" rx="3.4" ry="2.4" fill="var(--olive)" transform="rotate(28 14 -3)"/>
         <circle r="2.6" fill="var(--rose)"/>
@@ -509,6 +612,7 @@
 
   <form id="rsvp-form" method="GET" novalidate>
     <p class="progress" id="progress" aria-live="polite"></p>
+    <span class="progress-line" aria-hidden="true"><i id="progress-fill"></i></span>
     <p class="form-error" id="form-error" role="alert" hidden></p>
 
     <section class="step" data-step="1">
@@ -534,6 +638,14 @@
       <p class="price-note" id="chateau-hint">Dormir au château : 60&nbsp;€ par personne et par nuit.</p>
       <div id="people-chateau" class="pblocks"></div>
       <button type="button" class="add-person btn-all" id="all-yes-chateau" hidden>✓ Oui pour tous</button>
+      <div class="hotels" id="hotels" hidden>
+        <p class="hotels-intro" id="hotels-intro">Vous préférez dormir ailleurs&nbsp;? Des logements à moins de 20 minutes, déjà réglés sur vos dates&nbsp;:</p>
+        <ul class="hotels-list">
+          <li><a id="stay-booking" href="#" target="_blank" rel="noopener">Booking, autour du château</a><span>triés du moins cher au plus cher</span></li>
+          <li><a id="stay-airbnb" href="#" target="_blank" rel="noopener">Airbnb, autour du château</a><span>maisons et chambres</span></li>
+          <li><a id="stay-montargis" href="#" target="_blank" rel="noopener">Booking, à Montargis</a><span>plus de choix, à 20 min</span></li>
+        </ul>
+      </div>
     </fieldset>
 
     <fieldset class="rect" id="allergies-fs" hidden>
@@ -547,12 +659,12 @@
     <section class="step" data-step="2" hidden>
     <div id="details" hidden>
       <fieldset class="rect">
-        <legend id="vin-legend">Un petit verre de vin&nbsp;?</legend>
+        <legend id="vin-legend">Comptez-vous boire du vin&nbsp;?</legend>
         <div class="pillgroup" role="radiogroup" aria-label="Vin" id="vin-single">
           <input type="radio" id="vin-oui" name="vin" value="oui">
-          <label for="vin-oui" id="vin-oui-label">Oui, volontiers</label>
+          <label for="vin-oui" id="vin-oui-label">Oui</label>
           <input type="radio" id="vin-non" name="vin" value="non">
-          <label for="vin-non">Non merci</label>
+          <label for="vin-non">Non</label>
         </div>
         <div id="people-wine" class="pblocks" hidden></div>
         <button type="button" class="add-person btn-all" id="all-yes-wine" hidden>✓ Oui pour tous</button>
@@ -703,7 +815,7 @@
     const al = document.createElement("div");
     al.className = "pblock"; al.hidden = true; al.dataset.i = i;
     al.innerHTML = '<p class="pname"></p>' +
-      '<input type="text" class="p-allergies" placeholder="Allergies / restrictions alimentaires (vide si aucune)" aria-label="Allergies / restrictions alimentaires">';
+      '<textarea class="p-allergies" rows="1" placeholder="Allergies / restrictions alimentaires (vide si aucune)" aria-label="Allergies / restrictions alimentaires"></textarea>';
     // wine: own line per person (shown when several people attend)
     const wi = document.createElement("div");
     wi.className = "ev wine"; wi.hidden = true; wi.dataset.i = i;
@@ -806,8 +918,7 @@
     $("songs-hint").textContent = solo
       ? "Facultatif — 2 titres au choix. Commence à écrire et des suggestions apparaissent, tu peux aussi écrire librement."
       : "Facultatif — chaque personne présente peut proposer 2 titres. Commencez à écrire et des suggestions apparaissent, vous pouvez aussi écrire librement.";
-    $("vin-oui-label").textContent = solo ? "Oui, je veux bien" : "Oui, volontiers";
-    $("vin-legend").innerHTML = present >= 2 ? "Qui boit un petit verre de vin&nbsp;?" : (solo ? "Un petit verre de vin, ça te dit&nbsp;?" : "Un petit verre de vin, ça vous dit&nbsp;?");
+    $("vin-legend").innerHTML = present >= 2 ? "Qui compte boire du vin&nbsp;?" : (solo ? "Comptes-tu boire du vin&nbsp;?" : "Comptez-vous boire du vin&nbsp;?");
     const notes = document.querySelectorAll(".resend-note");
     if (notes[0]) notes[0].textContent = solo
       ? "Un changement de programme ? Rouvre ce même lien et renvoie le formulaire : ta nouvelle réponse remplace la précédente (pense à tout remplir à nouveau)."
@@ -819,7 +930,7 @@
     document.body.classList.toggle("is-solo", solo);
     $("chateau-legend").innerHTML = solo ? "Tu dors au château&nbsp;?" : "Qui dort au château&nbsp;?";
     $("chateau-hint").textContent = solo
-      ? "Dormir au château : 60\u00a0€ par nuit."
+      ? "Dormir au château : 60\u00a0€ par personne et par nuit."
       : "Dormir au château : 60\u00a0€ par personne et par nuit.";
     $("allergies-hint").textContent = solo ? "Laisse vide si tu n'as aucune allergie ni restriction." : "Laissez vide s'il n'y en a aucune.";
     $("edit-btn").textContent = solo ? "Modifier ma réponse" : "Modifier notre réponse";
@@ -859,7 +970,34 @@
     details.hidden = present === 0;
     if (typeof updateProgress === "function") updateProgress();
     applyMode(personRows().length === 1, present);
+    updateHotels();
   }
+  function updateHotels() {
+    const no = [...document.querySelectorAll('#people-chateau input[value="non"]:checked')]
+      .some(r => !r.closest("[hidden]"));
+    $("hotels").hidden = !no || $("chateau-fs").hidden;
+    $("hotels-intro").innerHTML = (solo ? "Tu préfères dormir ailleurs&nbsp;? Des logements à moins de 20 minutes, déjà réglés sur tes dates&nbsp;:" : "Vous préférez dormir ailleurs&nbsp;? Des logements à moins de 20 minutes, déjà réglés sur vos dates&nbsp;:");
+    if (!no) return;
+    // dates = the declined nights; guests = everyone in the group
+    const NIGHT_DATE = { nv: 20, ns: 21 };
+    let first = 99, last = 0, guests = 0;
+    document.querySelectorAll("#people-chateau .pblock").forEach(block => {
+      let declined = false;
+      block.querySelectorAll('.night input[value="non"]:checked').forEach(r => {
+        if (r.closest("[hidden]")) return;
+        const d = NIGHT_DATE[r.closest(".night").dataset.night];
+        first = Math.min(first, d); last = Math.max(last, d); declined = true;
+      });
+      if (declined) guests++;
+    });
+    const inD = "2027-08-" + first, outD = "2027-08-" + (last + 1), adults = Math.max(1, personRows().length);
+    const booking = (place) => "https://www.booking.com/searchresults.fr.html?ss=" + encodeURIComponent(place) +
+      "&checkin=" + inD + "&checkout=" + outD + "&group_adults=" + adults + "&no_rooms=1&group_children=0&order=price";
+    $("stay-booking").href = booking("Griselles, Loiret, France");
+    $("stay-montargis").href = booking("Montargis, Loiret, France");
+    $("stay-airbnb").href = "https://www.airbnb.fr/s/Griselles--Loiret--France/homes?checkin=" + inD + "&checkout=" + outD + "&adults=" + adults;
+  }
+  $("people-chateau").addEventListener("change", updateHotels);
 
   // "Oui pour tous" shortcuts (groups): tick every visible Oui in the section, then refresh
   const tickYes = (sel) => document.querySelectorAll(sel).forEach(r => { r.checked = true; });
@@ -1149,11 +1287,22 @@
   function updateProgress() {
     const list = stepList();
     $("progress").textContent = "Étape " + (list.indexOf(step) + 1) + " sur " + list.length;
+    $("progress-fill").style.transform = "scaleX(" + ((list.indexOf(step) + 1) / list.length) + ")";
     $("songs-fs").hidden = presentCount() === 0;
   }
   function showStep(n) {
+    const list = stepList();
+    const dir = n === step ? "enter-fade" : list.indexOf(n) > list.indexOf(step) ? "enter-next" : "enter-back";
     step = n;
-    document.querySelectorAll(".step").forEach(s => { s.hidden = Number(s.dataset.step) !== n; });
+    document.querySelectorAll(".step").forEach(s => {
+      s.hidden = Number(s.dataset.step) !== n;
+      s.classList.remove("enter-next", "enter-back", "enter-fade");
+      if (!s.hidden) {
+        void s.offsetWidth; s.classList.add(dir);
+        // once arrived, drop the entrance class so blocks shown later only "open"
+        clearTimeout(s._t); s._t = setTimeout(() => s.classList.remove(dir), 1200);
+      }
+    });
     errorEl.hidden = true;
     updateProgress();
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -1228,6 +1377,92 @@
   const saved = loadSaved();
   if (saved) { hasSaved = true; applySaved(saved); }
   refresh();
+
+
+  /* letters: split a title into letters that rise one after the other */
+  function splitLetters(el, startMs, stepMs){
+    let k = 0;
+    const label = el.textContent.replace(/\s*&\s*/g, " & ").replace(/\s+/g, " ").trim();
+    [...el.childNodes].forEach(node => {
+      if (node.nodeType === 3) {
+        const frag = document.createDocumentFragment();
+        [...node.textContent].forEach(c => {
+          if (c.trim() === "") { frag.appendChild(document.createTextNode(c)); return; }
+          const sp = document.createElement("span");
+          sp.className = "ch"; sp.textContent = c; sp.setAttribute("aria-hidden", "true");
+          sp.style.setProperty("--d", (startMs + k++ * stepMs) + "ms");
+          frag.appendChild(sp);
+        });
+        node.replaceWith(frag);
+      } else if (node.nodeType === 1) {
+        node.classList.add("ch"); node.setAttribute("aria-hidden", "true");
+        node.style.setProperty("--d", (startMs + k++ * stepMs) + "ms");
+      }
+    });
+    if (!el.hasAttribute("aria-hidden")) el.setAttribute("aria-label", label);
+    el.classList.add("split");
+  }
+
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    document.documentElement.classList.add("anim", "first-load");
+    splitLetters(document.querySelector(".mh-names"), 150, 60);
+    setTimeout(() => document.documentElement.classList.remove("first-load"), 2400);
+  }
+
+
+  // Allergy fields grow with their text, or with the hint while empty
+  (function(){
+    const ruler = document.createElement("canvas").getContext("2d");
+    function fit(t){
+      if (!t.offsetParent) return;
+      if (t.tagName === "INPUT") {
+        // song fields: keep the example short when the full one would not fit
+        const full = t.dataset.ph || (t.dataset.ph = t.placeholder);
+        const cs = getComputedStyle(t);
+        ruler.font = cs.fontSize + " " + cs.fontFamily;
+        const room = t.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+        t.placeholder = ruler.measureText(full).width <= room ? full : full.split(" — ")[0];
+        return;
+      }
+      const empty = !t.value;
+      if (empty) t.value = t.placeholder;
+      t.style.height = "auto";
+      t.style.height = t.scrollHeight + 1 + "px";
+      if (empty) t.value = "";
+    }
+    const fitAll = () => document.querySelectorAll("textarea.p-allergies, input.song-input").forEach(fit);
+    document.addEventListener("input", e => { if (e.target.matches && e.target.matches("textarea.p-allergies")) fit(e.target); });
+    if ("ResizeObserver" in window) {
+      const fitObserver = new ResizeObserver(entries => entries.forEach(e => {
+        const w = Math.round(e.contentRect.width);
+        if (e.target._w === w) return;
+        e.target._w = w;
+        fit(e.target);
+      }));
+      new MutationObserver(() => document.querySelectorAll("textarea.p-allergies, input.song-input").forEach(t => {
+        if (!t._fitWatched) { t._fitWatched = true; fitObserver.observe(t); }
+      })).observe(form, { childList: true, subtree: true });
+      document.querySelectorAll("textarea.p-allergies, input.song-input").forEach(t => { t._fitWatched = true; fitObserver.observe(t); });
+    }
+    window.addEventListener("resize", fitAll);
+    form.addEventListener("change", () => requestAnimationFrame(fitAll));
+  })();
+
+  // Blocks that appear after an answer open softly (not the steps, not the song suggestions)
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches && "MutationObserver" in window) {
+    const openObserver = new MutationObserver(records => {
+      records.forEach(r => {
+        const n = r.target;
+        if (r.oldValue === null || n.hidden) return;
+        if (n.classList.contains("step") || n.closest(".ac") || n.id === "progress") return;
+        n.classList.remove("is-opening");
+        void n.offsetWidth;
+        n.classList.add("is-opening");
+      });
+    });
+    openObserver.observe(form, { subtree: true, attributes: true, attributeFilter: ["hidden"], attributeOldValue: true });
+    form.addEventListener("animationend", e => e.target.classList.remove("is-opening"));
+  }
 </script>
 
 </div>
