@@ -277,7 +277,12 @@
   @keyframes letter{from{opacity:0;transform:translateY(0.32em);filter:blur(10px);}to{opacity:1;transform:none;filter:none;}}
 
   /* Parallaxe douce sur la photo et les prénoms au défilement */
-  .anim .hero-frame .ph-sharp,.anim .hero-frame .ph-blur,.anim .name.lola,.anim .name.romain,.anim .hero-top{will-change:translate;}
+  @media (hover:hover) and (pointer:fine) and (min-width:700px){
+    .anim .hero-frame .ph-sharp,.anim .hero-frame .ph-blur,.anim .name.lola,.anim .name.romain,.anim .hero-top{will-change:translate;}
+  }
+  /* phones: the photo fills the width, so the blurred backdrop is never seen */
+  @media (max-width:560px){ .hero::before{display:none;} }
+  .hero-frame .ph-blur.is-done{visibility:hidden;}
   .hero::before{transform:translateZ(0);}
 
   /* Titres dévoilés comme derrière un rideau */
@@ -547,6 +552,10 @@
     splitLetters(document.querySelector(".name.romain"), 520, 75);
     /* parallax: photo and names drift apart while the hero scrolls away */
     const frame = document.querySelector(".hero-frame");
+    /* once the sharp photo has faded in, drop the blurred copy underneath */
+    const sharp = frame.querySelector(".ph-sharp"), soft = frame.querySelector(".ph-blur");
+    if (sharp && soft) sharp.addEventListener("animationend", e => { if (e.animationName === "fade") soft.classList.add("is-done"); });
+    if (!matchMedia("(hover: hover) and (pointer: fine) and (min-width: 700px)").matches) return;
     let queued = false;
     const layers = [[".hero-frame .ph-sharp", 0.35], [".hero-frame .ph-blur", 0.35], [".name.lola", -0.14], [".name.romain", -0.05], [".hero-top", 0.3]]
       .map(([sel, k]) => [document.querySelector(sel), k]).filter(([el]) => el);
