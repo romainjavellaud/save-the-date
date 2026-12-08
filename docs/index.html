@@ -281,6 +281,8 @@
   @media (pointer:coarse){ .anim .date-day.rv{filter:none;} }
 
   /* Parallaxe douce sur la photo et les prénoms au défilement */
+  /* desktop only: on phones the parallax made scrolling jerky */
+  @media (hover:hover) and (pointer:fine){
   .anim .hero-frame .ph-sharp,.anim .hero-frame .ph-blur,.anim .name.lola,.anim .name.romain,.anim .hero-top{will-change:translate;}
   @keyframes px-photo{from{translate:0 0;}to{translate:0 35vh;}}
   @keyframes px-top{from{translate:0 0;}to{translate:0 30vh;}}
@@ -292,6 +294,7 @@
     .anim .name.lola.split{animation:px-lola 1s linear both !important;animation-timeline:scroll(root) !important;animation-range:0 100vh !important;}
     .anim .name.romain.split{animation:px-romain 1s linear both !important;animation-timeline:scroll(root) !important;animation-range:0 100vh !important;}
     .anim .hero-top{animation:fade 1.4s ease 0.5s both, px-top 1s linear both;animation-timeline:auto, scroll(root);animation-range:normal, 0 100vh;}
+  }
   }
   /* phones: the photo fills the width, so the blurred backdrop is never seen */
   @media (max-width:560px){ .hero::before{display:none;} }
@@ -570,6 +573,8 @@
     if (sharp && soft) sharp.addEventListener("animationend", e => { if (e.animationName === "fade") soft.classList.add("is-done"); });
     /* modern browsers run the parallax in CSS (scroll timeline), off the main thread */
     if (window.CSS && CSS.supports("animation-timeline: scroll()")) return;
+    /* no parallax on phones and tablets */
+    if (!window.matchMedia("(hover:hover) and (pointer:fine)").matches) return;
     let queued = false;
     const layers = [[".hero-frame .ph-sharp", 0.35], [".hero-frame .ph-blur", 0.35], [".name.lola", -0.14], [".name.romain", -0.05], [".hero-top", 0.3]]
       .map(([sel, k]) => [document.querySelector(sel), k]).filter(([el]) => el);
