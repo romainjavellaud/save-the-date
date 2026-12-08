@@ -101,6 +101,12 @@
   .date-year{letter-spacing:0.3em;color:var(--texte-doux);}
   .rule{width:56px;height:1px;background:var(--framboise);margin:24px auto;}
   .place{margin:0 0 10px;color:var(--bordeaux);letter-spacing:0.2em;font-size:0.8rem;line-height:1.7;}
+  .place-link{color:inherit;text-decoration:none;display:inline-flex;flex-direction:column;align-items:center;gap:4px;-webkit-tap-highlight-color:transparent;}
+  .place-link .pin{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round;transition:transform 400ms cubic-bezier(.22,.8,.2,1);}
+  .place-txt{background:linear-gradient(currentColor,currentColor) 50% 100% / 0 1px no-repeat;padding-bottom:2px;transition:background-size 450ms cubic-bezier(.22,.8,.2,1);border-bottom:1px dotted rgba(86,5,18,0.35);}
+  .place-link:hover .place-txt,.place-link:focus-visible .place-txt{background-size:100% 1px;border-bottom-color:transparent;}
+  .place-link:hover .pin{transform:translateY(-3px);}
+  .place-link:focus-visible{outline:2px solid var(--bordeaux);outline-offset:6px;}
   .venue{margin:0 auto;max-width:30ch;line-height:1.65;color:var(--texte-doux);font-size:1rem;}
 
   .countdown{display:flex;justify-content:center;gap:clamp(14px, 5vw, 26px);margin:30px 0 4px;}
@@ -370,7 +376,7 @@
           <p class="date-month rv wipe" style="--i:2">août</p>
           <p class="caps date-year rv" style="--i:3">2027</p>
           <div class="rule" style="--i:4"></div>
-          <p class="caps place rv" style="--i:5">Château de la Fontaine<br>Griselles · Loiret</p>
+          <p class="caps place rv" style="--i:5"><a class="place-link" href="https://www.google.com/maps/search/?api=1&amp;query=Ch%C3%A2teau+de+la+Fontaine%2C+Griselles%2C+Loiret" target="_blank" rel="noopener" aria-label="Château de la Fontaine, Griselles, Loiret : voir sur la carte (nouvel onglet)"><svg class="pin" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-6.1-6.5-11A6.5 6.5 0 0 1 18.5 10c0 4.9-6.5 11-6.5 11Z"/><circle cx="12" cy="10" r="2.3"/></svg><span class="place-txt">Château de la Fontaine<br>Griselles · Loiret</span></a></p>
           <p class="venue rv" style="--i:6">Une journée à partager avec nous, programme complet à venir.</p>
 
           <div class="countdown rv" style="--i:7" id="countdown" aria-label="Compte à rebours avant le mariage">
