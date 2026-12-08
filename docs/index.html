@@ -146,8 +146,7 @@
     position:fixed;left:0;right:0;bottom:0;z-index:50;
     display:flex;align-items:center;justify-content:center;gap:14px;
     padding:9px 16px calc(9px + env(safe-area-inset-bottom));
-    background:rgba(237,229,221,0.94);
-    -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+    background:rgb(237,229,221);
     border-top:1px solid var(--taupe);
     transform:translateY(105%);opacity:0;pointer-events:none;
     transition:transform 700ms cubic-bezier(.22,.8,.2,1), opacity 500ms ease;
@@ -272,10 +271,8 @@
   @keyframes letter{from{opacity:0;transform:translateY(0.32em);filter:blur(10px);}to{opacity:1;transform:none;filter:none;}}
 
   /* Parallaxe douce sur la photo et les prénoms au défilement */
-  .anim .hero-frame .ph-sharp,.anim .hero-frame .ph-blur{translate:0 calc(var(--p, 0) * 0.35px);}
-  .anim .name.lola{translate:0 calc(var(--p, 0) * -0.14px);}
-  .anim .name.romain{translate:0 calc(var(--p, 0) * -0.05px);}
-  .anim .hero-top{translate:0 calc(var(--p, 0) * 0.3px);}
+  .anim .hero-frame .ph-sharp,.anim .hero-frame .ph-blur,.anim .name.lola,.anim .name.romain,.anim .hero-top{will-change:translate;}
+  .hero::before{transform:translateZ(0);}
 
   /* Titres dévoilés comme derrière un rideau */
   .anim .rv.wipe{opacity:1;clip-path:inset(100% -10% -25% -10%);transform:translateY(0.5em);}
@@ -545,7 +542,17 @@
     /* parallax: photo and names drift apart while the hero scrolls away */
     const frame = document.querySelector(".hero-frame");
     let queued = false;
-    function apply(){ queued = false; frame.style.setProperty("--p", Math.min(window.scrollY, frame.offsetHeight).toFixed(1)); }
+    const layers = [[".hero-frame .ph-sharp", 0.35], [".hero-frame .ph-blur", 0.35], [".name.lola", -0.14], [".name.romain", -0.05], [".hero-top", 0.3]]
+      .map(([sel, k]) => [document.querySelector(sel), k]).filter(([el]) => el);
+    let h = frame.offsetHeight, last = -1;
+    window.addEventListener("resize", () => { h = frame.offsetHeight; }, {passive:true});
+    function apply(){
+      queued = false;
+      const p = Math.round(Math.min(window.scrollY, h));
+      if (p === last) return;
+      last = p;
+      for (const [el, k] of layers) el.style.translate = "0 " + (p * k).toFixed(1) + "px";
+    }
     window.addEventListener("scroll", () => { if (!queued) { queued = true; requestAnimationFrame(apply); } }, {passive:true});
   })();
 
