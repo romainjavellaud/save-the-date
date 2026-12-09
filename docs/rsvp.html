@@ -583,10 +583,15 @@
   @media (prefers-reduced-motion: reduce){
     *,*::before,*::after{animation:none !important;}
   }
+
+  /* ===== Couverture en Cormorant Garamond, reste en Inter ===== */
+  .hero,.hero *,.mini-hero,.mini-hero *{font-family:"Cormorant Garamond", Garamond, Georgia, serif !important;font-variant-numeric:lining-nums;}
+  .hero .name,.mh-names{font-weight:400 !important;letter-spacing:-0.01em;}
+  .hero .caps,.mh-top,.mh-date,.hero .greeting{font-weight:600;font-size:1.12em;}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300..700&family=Inter:wght@300..700&display=swap" rel="stylesheet">
 </head>
 <body>
 <div class="col">

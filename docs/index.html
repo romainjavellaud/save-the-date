@@ -343,6 +343,17 @@
   .anim .is-in .sw-btn.is-active .swatch,.anim .is-in .sw-btn:hover .swatch{transform:scale(1.08);transition-delay:0ms;}
   .outfit{max-width:520px;margin:30px auto 0;min-height:150px;border-top:1px solid rgba(162,138,130,0.5);padding-top:20px;}
   .outfit-hint{margin:0;color:var(--texte-doux);font-size:0.9rem;}
+  .outfit:has(#outfit-body[hidden]){min-height:0;border-top:0;padding-top:0;margin-top:0;}
+  .palette-cue{display:flex;align-items:center;justify-content:center;gap:8px;margin:-6px auto 26px;color:var(--framboise);font-size:0.72rem;letter-spacing:0.16em;text-transform:uppercase;font-weight:500;line-height:1.6;}
+  .cue-text{text-align:left;}
+  .cue-icon{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;}
+  .cue-hover{display:none;}
+  @media (hover:hover) and (pointer:fine){ .cue-touch{display:none;} .cue-hover{display:inline;} }
+  .anim .palette-cue .cue-icon{animation:cue-tap 1.8s ease-in-out 1.2s 3;}
+  @keyframes cue-tap{0%,60%,100%{transform:none;}30%{transform:translateY(-3px) rotate(-8deg);}}
+  /* soft ring on the swatches until the first colour is chosen */
+  .anim .palette:not(.touched) .is-in .swatch,.anim .is-in .palette:not(.touched) .swatch{animation:cue-ring 2.2s ease-in-out calc(1.4s + var(--j, 0) * 140ms) 2;}
+  @keyframes cue-ring{0%,100%{box-shadow:inset 0 0 0 1px rgba(58,6,16,0.18), 0 0 0 0 rgba(164,64,95,0);}50%{box-shadow:inset 0 0 0 1px rgba(58,6,16,0.18), 0 0 0 7px rgba(164,64,95,0.22);}}
   .outfit-name{margin:0 0 12px;color:var(--bordeaux);font-size:0.8rem;letter-spacing:0.28em;text-transform:uppercase;font-weight:500;}
   .outfit-cols{display:grid;grid-template-columns:1fr 1fr;gap:18px;text-align:left;}
   .outfit-cols p{margin:0;line-height:1.55;color:var(--bordeaux-fonce);font-size:0.95rem;}
@@ -367,10 +378,15 @@
   @media (prefers-reduced-motion: reduce){
     .scroll-cue{display:none;}
   }
+
+  /* ===== Couverture en Cormorant Garamond, reste en Inter ===== */
+  .hero,.hero *,.mini-hero,.mini-hero *{font-family:"Cormorant Garamond", Garamond, Georgia, serif !important;font-variant-numeric:lining-nums;}
+  .hero .name,.mh-names{font-weight:400 !important;letter-spacing:-0.01em;}
+  .hero .caps,.mh-top,.mh-date,.hero .greeting{font-weight:600;font-size:1.12em;}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300..700&family=Inter:wght@300..700&display=swap" rel="stylesheet">
 </head>
 <body>
 <script>if(!matchMedia("(prefers-reduced-motion: reduce)").matches&&"IntersectionObserver" in window)document.documentElement.classList.add("anim");</script>
@@ -429,6 +445,7 @@
       <p class="caps kicker rv" style="--i:0">Dress code</p>
       <h2 class="dress-title rv wipe" style="--i:1">La palette du jour&nbsp;J</h2>
       <p class="dress-text rv" style="--i:2">Pour vous habiller le 21 août, laissez-vous inspirer par ces cinq couleurs. Portez-en une, plusieurs, en touches ou en total look : à vous de jouer.</p>
+      <p class="palette-cue rv" style="--i:3"><svg class="cue-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V10m0-1.5a1.5 1.5 0 0 1 3 0V11m0-1a1.5 1.5 0 0 1 3 0v4.5c0 3.6-2.4 6.5-6 6.5-2.2 0-3.6-.9-4.8-2.6L5.1 15a1.5 1.5 0 0 1 2.4-1.8L9 15"/></svg><span class="cue-text"><span class="cue-touch">Touchez</span><span class="cue-hover">Survolez</span> une couleur pour des idées de tenues</span></p>
       <ul class="palette" aria-label="Palette de couleurs proposée">
         <li><button type="button" class="sw-btn" data-k="0" data-name="Taupe" data-her="Une robe ou une combinaison en lin taupe, des sandales nude." data-him="Un costume en lin taupe, une chemise écrue et des mocassins en daim." aria-controls="outfit"><span class="swatch" style="background:#a28a82;--i:3;--j:1"></span><span class="sw-name rv" style="--i:4">Taupe</span></button></li>
         <li><button type="button" class="sw-btn" data-k="1" data-name="Bordeaux" data-her="Une robe midi en soie bordeaux, des boucles d'oreilles dorées." data-him="Une veste bordeaux sur un pantalon beige, ou un nœud papillon bordeaux." aria-controls="outfit"><span class="swatch" style="background:#560512;--i:3;--j:2"></span><span class="sw-name rv" style="--i:5">Bordeaux</span></button></li>
@@ -437,7 +454,7 @@
         <li><button type="button" class="sw-btn" data-k="4" data-name="Olive" data-her="Une robe longue vert olive, des accessoires dorés." data-him="Un costume vert olive, ou un pantalon olive avec une chemise en lin blanche." aria-controls="outfit"><span class="swatch" style="background:#928238;--i:3;--j:5"></span><span class="sw-name rv" style="--i:8">Olive</span></button></li>
       </ul>
       <div class="outfit" id="outfit" aria-live="polite">
-        <p class="outfit-hint" id="outfit-hint">Survolez ou touchez une couleur pour des idées de tenues.</p>
+        <p class="outfit-hint" id="outfit-hint" hidden></p>
         <div class="outfit-body" id="outfit-body" hidden>
           <p class="outfit-name" id="outfit-name"></p>
           <div class="outfit-cols">
@@ -608,6 +625,7 @@
       document.getElementById("outfit-her-pic").innerHTML = document.getElementById("tpl-her-" + b.dataset.k).innerHTML;
       document.getElementById("outfit-him-pic").innerHTML = document.getElementById("tpl-him-" + b.dataset.k).innerHTML;
       hint.hidden = true; body.hidden = false;
+      b.closest(".palette").classList.add("touched");
       body.classList.remove("is-swap"); void body.offsetWidth; body.classList.add("is-swap");
     }
     btns.forEach(b => {
