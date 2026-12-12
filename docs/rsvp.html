@@ -599,6 +599,93 @@
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300..700&family=Inter:wght@300..700&display=swap" rel="stylesheet">
 </head>
 <body>
+<script id="i18n-en">
+(function(){
+  var q = new URLSearchParams(location.search);
+  if (q.get("l") !== "en") return;
+  document.documentElement.lang = "en";
+  var T = {"Save the date": "Save the date", "août": "August", "Lola & Romain · 21 août 2027": "Lola & Romain · August 21, 2027", "Lola et Romain, 21 août 2027": "Lola and Romain, August 21, 2027", "Serez-vous des nôtres ?": "Will you join us?", "Seras-tu des nôtres ?": "Will you join us?", "Retour": "Back", "Réservez la date": "Mark your calendar", "Une journée à partager avec nous, programme complet à venir.": "A day to share with us. Full programme to follow.", "jours": "days", "jour": "day", "heures": "hours", "heure": "hour", "Ajouter à mon agenda": "Add to my calendar", "Google Agenda": "Google Calendar", "La palette du jour J": "The colours of the day", "Pour vous habiller le 21 août, laissez-vous inspirer par ces cinq couleurs. Portez-en une, plusieurs, en touches ou en total look : à vous de jouer.": "For August 21, let these five colours inspire your outfit. Wear one or several, as a touch or head to toe: it's up to you.", "Touchez": "Tap", "Survolez": "Hover over", "une couleur pour des idées de tenues": "a colour for outfit ideas", "Bordeaux": "Burgundy", "Framboise": "Raspberry", "Cuivre": "Copper", "Pour elle": "For her", "Pour lui": "For him", "Une robe ou une combinaison en lin taupe, des sandales nude.": "A taupe linen dress or jumpsuit, nude sandals.", "Un costume en lin taupe, une chemise écrue et des mocassins en daim.": "A taupe linen suit, an ecru shirt and suede loafers.", "Une robe midi en soie bordeaux, des boucles d'oreilles dorées.": "A burgundy silk midi dress, gold earrings.", "Une veste bordeaux sur un pantalon beige, ou un nœud papillon bordeaux.": "A burgundy jacket over beige trousers, or a burgundy bow tie.", "Une robe portefeuille framboise, une pochette dorée.": "A raspberry wrap dress, a gold clutch.", "Une pochette ou une cravate framboise sur un costume beige ou bleu clair.": "A raspberry pocket square or tie with a beige or light blue suit.", "Une robe satinée couleur cuivre, des sandales dorées.": "A copper satin dress, gold sandals.", "Une veste camel ou cuivrée, une chemise blanche, une ceinture en cuir.": "A camel or copper jacket, a white shirt, a leather belt.", "Une robe longue vert olive, des accessoires dorés.": "A long olive green dress, gold accessories.", "Un costume vert olive, ou un pantalon olive avec une chemise en lin blanche.": "An olive green suit, or olive trousers with a white linen shirt.", "L'invitation officielle suivra": "The formal invitation will follow", "Répondre": "Reply", "Répondre pour nous tous": "Reply for all of us", "Répondre au questionnaire": "Reply", "Lola et Romain sur un bateau, face à la côte": "Lola and Romain on a boat, facing the coast", "Château de la Fontaine, Griselles, Loiret : voir sur la carte (nouvel onglet)": "Château de la Fontaine, Griselles, Loiret: see it on the map (new tab)", "Compte à rebours avant le mariage": "Countdown to the wedding", "Palette de couleurs proposée": "Suggested colour palette", "Réponse pour": "Reply for", "Votre nom": "Your name", "Votre nom ou celui de votre famille": "Your name or your family's name", "Ex : Famille Dupuis": "e.g. The Smith family", "Qui sera là ?": "Who will be there?", "Seras-tu là ?": "Will you be there?", "Moins de 18 ans": "Under 18", "Oui": "Yes", "Non": "No", "Vendredi 20 août": "Friday, August 20", "Samedi 21 août": "Saturday, August 21", "Dimanche 22 août": "Sunday, August 22", "la veille du mariage": "the day before the wedding", "le mariage": "the wedding", "le brunch": "the brunch", "✓ Tout le monde est là, à chaque moment": "✓ Everyone is coming to everything", "Qui dort au château ?": "Who is staying at the château?", "Tu dors au château ?": "Are you staying at the château?", "Dormir au château : 60 € par personne et par nuit.": "Staying at the château: €60 per person per night.", "Nuit du vendredi 20 août": "Friday night, August 20", "Nuit du samedi 21 août": "Saturday night, August 21", "au château": "at the château", "Nuit du vendredi 20 août au château": "Friday night, August 20, at the château", "Nuit du samedi 21 août au château": "Saturday night, August 21, at the château", "✓ Oui pour tous": "✓ Yes for everyone", "✕ Non pour tous": "✕ No for everyone", "Vous préférez dormir ailleurs ? Des logements à moins de 20 minutes, déjà réglés sur vos dates :": "Would you rather stay elsewhere? Here are places less than 20 minutes away, already set to your dates:", "Tu préfères dormir ailleurs ? Des logements à moins de 20 minutes, déjà réglés sur tes dates :": "Would you rather stay elsewhere? Here are places less than 20 minutes away, already set to your dates:", "Voici des logements à moins de 20 minutes, déjà réglés sur vos dates :": "Here are places less than 20 minutes away, already set to your dates:", "Voici des logements à moins de 20 minutes, déjà réglés sur tes dates :": "Here are places less than 20 minutes away, already set to your dates:", "Le château est complet.": "The château is full.", "Une chambre vous est réservée au château.": "A room is reserved for you at the château.", "Une chambre t'est réservée au château.": "A room is reserved for you at the château.", "Booking, autour du château": "Booking, around the château", "triés du moins cher au plus cher": "sorted from cheapest to most expensive", "Airbnb, autour du château": "Airbnb, around the château", "maisons et chambres": "houses and rooms", "Booking, à Montargis": "Booking, in Montargis", "plus de choix, à 20 min": "more choice, 20 min away", "Allergies / restrictions alimentaires": "Allergies / dietary restrictions", "Allergies / restrictions alimentaires (vide si aucune)": "Allergies / dietary restrictions (leave empty if none)", "Laissez vide s'il n'y en a aucune.": "Leave empty if there are none.", "Laisse vide si tu n'as aucune allergie ni restriction.": "Leave empty if you have no allergies or restrictions.", "Continuer": "Continue", "← Retour": "← Back", "Que comptez-vous boire ?": "What would you like to drink?", "Que comptes-tu boire ?": "What would you like to drink?", "Qui boit quoi ?": "Who drinks what?", "Plusieurs choix possibles : ça nous aide à prévoir les bonnes bouteilles.": "Pick as many as you like: it helps us plan the right bottles.", "Pour chaque adulte, plusieurs choix possibles : ça nous aide à prévoir les bonnes bouteilles.": "For each adult, pick as many as you like: it helps us plan the right bottles.", "Vin rouge": "Red wine", "Vin blanc": "White wine", "Rosé": "Rosé", "Champagne": "Champagne", "Bière": "Beer", "Cocktails": "Cocktails", "Sans alcool": "Alcohol-free", "Boissons": "Drinks", "Vos musiques pour la soirée": "Your songs for the party", "Tes 2 musiques pour la soirée": "Your 2 songs for the party", "Facultatif : chaque personne présente peut proposer 2 titres. Commencez à écrire et des suggestions apparaissent, vous pouvez aussi écrire librement.": "Optional: everyone coming can suggest 2 songs. Start typing and suggestions will appear, or just type freely.", "Facultatif : 2 titres au choix. Commence à écrire et des suggestions apparaissent, tu peux aussi écrire librement.": "Optional: pick 2 songs. Start typing and suggestions will appear, or just type freely.", "Suggestions fournies par Apple Music : le titre saisi lui est transmis pour la recherche.": "Suggestions from Apple Music: the title you type is sent to it for the search.", "Suggestions indisponibles pour le moment : vous pouvez écrire le titre librement.": "Suggestions are unavailable right now: you can type the title freely.", "Ex : Billie Jean - Michael Jackson": "e.g. Billie Jean - Michael Jackson", "Un titre, un artiste…": "A song, an artist…", "Un mot pour nous": "A note for us", "Facultatif : une blague, une chanson à réclamer au DJ, un mot doux…": "Optional: a joke, a song to request from the DJ, a sweet word…", "Envoyer notre réponse": "Send our reply", "Envoyer ma réponse": "Send my reply", "Mettre à jour notre réponse": "Update our reply", "Mettre à jour ma réponse": "Update my reply", "Un changement de programme ? Rouvrez ce même lien et renvoyez le formulaire : votre nouvelle réponse remplace la précédente (pensez à tout remplir à nouveau).": "Change of plans? Open this same link again and resend the form: your new reply replaces the previous one (remember to fill everything in again).", "Un changement de programme ? Rouvre ce même lien et renvoie le formulaire : ta nouvelle réponse remplace la précédente (pense à tout remplir à nouveau).": "Change of plans? Open this same link again and resend the form: your new reply replaces the previous one (remember to fill everything in again).", "La réponse ne part pas ? Copier le récapitulatif": "Reply not sending? Copy the summary", "Copié ! Collez-le dans un message ou un e-mail": "Copied! Paste it into a message or an email", "Merci !": "Thank you!", "Votre réponse a bien été envoyée. À très bientôt !": "Your reply has been sent. See you soon!", "Ta réponse a bien été envoyée. À très bientôt !": "Your reply has been sent. See you soon!", "Une erreur, un changement ? Vous pouvez modifier votre réponse à tout moment : la nouvelle remplacera la précédente.": "A mistake, a change? You can edit your reply at any time: the new one will replace the previous one.", "Une erreur, un changement ? Tu peux modifier ta réponse à tout moment : la nouvelle remplacera la précédente.": "A mistake, a change? You can edit your reply at any time: the new one will replace the previous one.", "Modifier notre réponse": "Edit our reply", "Modifier ma réponse": "Edit my reply", "Votre messagerie vient de s'ouvrir avec votre réponse pré-remplie : il ne reste plus qu'à appuyer sur envoyer pour que ça nous arrive.": "Your email app has just opened with your reply filled in: just press send so it reaches us.", "Merci d'indiquer votre nom.": "Please enter your name.", "Merci d'indiquer le nom de chaque personne.": "Please enter each person's name.", "Indique ce que tu comptes boire (ou « sans alcool »).": "Tell us what you'd like to drink (or “alcohol-free”).", "Prénom Nom": "First and last name", "Prénom et nom": "First and last name", "Retirer cette personne": "Remove this person", "Invité": "Guest"};
+  var NAME = (q.get("to") || "").trim();
+  function names(s){ return s.replace(/ et /g, " and "); }
+  var R = [
+    [/^Pour (.+)$/, function(m){ return "For " + names(m[1]); }],
+    [/^Étape (\d+) sur (\d+)$/, function(m){ return "Step " + m[1] + " of " + m[2]; }],
+    [/^Il reste (\d+) places? au château, sur (\d+)\.$/, function(m){ return (m[1] === "1" ? "There is 1 place" : "There are " + m[1] + " places") + " left at the château, out of " + m[2] + "."; }],
+    [/^Indiquez les disponibilités de (.+) pour chaque moment\.$/, function(m){ return "Please tell us whether " + m[1] + " can come to each moment."; }],
+    [/^Indiquez si (.+) dort au château\.$/, function(m){ return "Please tell us whether " + m[1] + " is staying at the château."; }],
+    [/^Indiquez ce que boit (.+) \(ou « sans alcool »\)\.$/, function(m){ return "Please tell us what " + m[1] + " would like to drink (or “alcohol-free”)."; }],
+    [/^Allergies \/ restrictions alimentaires de (.+)$/, function(m){ return "Allergies / dietary restrictions for " + m[1]; }],
+    [/^Tenue (\S+) pour (elle|lui)$/, function(m){ var c = {taupe:"taupe", bordeaux:"burgundy", framboise:"raspberry", cuivre:"copper", olive:"olive"}[m[1].toLowerCase()] || m[1]; return "A " + c + " outfit for " + (m[2] === "elle" ? "her" : "him"); }],
+    [/^Musique (\d) de (.+)$/, function(m){ return "Song " + m[1] + " from " + m[2]; }],
+    [/^(Tes|Ta|Vos) disponibilités?,/, function(){ return intro(true); }],
+    [/^Une seule réponse (pour tout le monde|par couple ou famille) :/, function(){ return intro(false); }]
+  ];
+  function intro(soloGuess){
+    var f = q.get("f") || "";
+    var code = { k4: "vendredi", p7: "brunch", s2: "mariage" }[f] || f;
+    var m = (q.get("m") || "").split(",").filter(function(x){ return x.trim(); });
+    var solo = NAME ? m.length <= 1 : soloGuess;
+    var nights = code === "vendredi" ? "nights" : code === "brunch" ? "night" : "";
+    var bits = solo
+      ? "Your availability, any allergies or dietary restrictions" + (nights ? ", your " + nights + " at the château" : "") + " and what you'd like to drink"
+      : "One reply for everyone: each person's availability, allergies or dietary restrictions" + (nights ? ", " + nights + " at the château" : "") + " and what everyone would like to drink";
+    return bits + ". Two minutes to help us get everything ready.";
+  }
+  function key(s){ return s.replace(/[\s  ]+/g, " ").replace(/’/g, "'").trim(); }
+  function tr(s){
+    var k = key(s);
+    if (!k) return null;
+    if (Object.prototype.hasOwnProperty.call(T, k)) return T[k];
+    if (NAME && k === NAME) return names(NAME);
+    for (var i = 0; i < R.length; i++) { var m = k.match(R[i][0]); if (m) return R[i][1](m); }
+    return null;
+  }
+  var busy = false;
+  function doText(n){
+    var p = n.parentNode;
+    if (!p || p.nodeName === "SCRIPT" || p.nodeName === "STYLE" || p.nodeName === "TEXTAREA") return;
+    var t = tr(n.nodeValue);
+    if (t !== null && t !== key(n.nodeValue)) {
+      var lead = n.nodeValue.match(/^\s*/)[0], tail = n.nodeValue.match(/\s*$/)[0];
+      n.nodeValue = lead + t + tail;
+    }
+  }
+  var ATTRS = ["placeholder", "aria-label", "title", "alt"];
+  function doEl(el){
+    for (var i = 0; i < ATTRS.length; i++) {
+      var v = el.getAttribute && el.getAttribute(ATTRS[i]);
+      if (v) { var t = tr(v); if (t !== null && t !== v) el.setAttribute(ATTRS[i], t); }
+    }
+    if (el.nodeName === "A") {
+      try {
+        var u = new URL(el.href, location.href);
+        if (u.origin === location.origin && /(rsvp|index)\.html$|\/$/.test(u.pathname) && u.searchParams.get("l") !== "en") { u.searchParams.set("l", "en"); el.href = u.toString(); }
+      } catch (e) {}
+    }
+  }
+  function walk(root){
+    if (root.nodeType === 3) return doText(root);
+    if (root.nodeType !== 1) return;
+    doEl(root);
+    var w = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT), n;
+    while ((n = w.nextNode())) { if (n.nodeType === 3) doText(n); else doEl(n); }
+  }
+  new MutationObserver(function(list){
+    if (busy) return; busy = true;
+    for (var i = 0; i < list.length; i++) {
+      var r = list[i];
+      if (r.type === "characterData") doText(r.target);
+      else if (r.type === "attributes") doEl(r.target);
+      else for (var j = 0; j < r.addedNodes.length; j++) walk(r.addedNodes[j]);
+    }
+    busy = false;
+  }).observe(document.documentElement, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ATTRS.concat(["href"]) });
+  walk(document.documentElement);
+  document.addEventListener("DOMContentLoaded", function(){ walk(document.body); });
+  var a = window.alert; window.alert = function(x){ var t = tr(String(x)); return a.call(window, t === null ? x : t); };
+})();
+</script>
+
 <div class="col">
 <header class="mini-hero">
   <p class="mh-top">Save the date</p>
