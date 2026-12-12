@@ -583,6 +583,9 @@
   @media (prefers-reduced-motion: reduce){
     *,*::before,*::after{animation:none !important;}
   }
+  .btn-pair{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;}
+  .btn-pair[hidden]{display:none;}
+  .btn-pair .btn-all{flex:1 1 0;min-width:140px;margin:0;}
 
   /* ===== Couverture en Cormorant Garamond, reste en Inter ===== */
   .hero,.hero *,.mini-hero,.mini-hero *{font-family:"Cormorant Garamond", Garamond, Georgia, serif !important;font-variant-numeric:lining-nums;}
@@ -648,7 +651,7 @@
       <legend id="chateau-legend">Qui dort au château&nbsp;?</legend>
       <p class="price-note" id="chateau-hint">Dormir au château : 60&nbsp;€ par personne et par nuit.</p>
       <div id="people-chateau" class="pblocks"></div>
-      <button type="button" class="add-person btn-all" id="all-yes-chateau" hidden>✓ Oui pour tous</button>
+      <div class="btn-pair" id="chateau-all" hidden><button type="button" class="add-person btn-all" id="all-yes-chateau">✓ Oui pour tous</button><button type="button" class="add-person btn-all" id="all-no-chateau">✕ Non pour tous</button></div>
       <div class="hotels" id="hotels" hidden>
         <p class="hotels-intro" id="hotels-intro">Vous préférez dormir ailleurs&nbsp;? Des logements à moins de 20 minutes, déjà réglés sur vos dates&nbsp;:</p>
         <ul class="hotels-list">
@@ -986,7 +989,7 @@
     const manyPeople = personRows().length >= 2;
     personRows().forEach(row => { row._so.querySelector(".pname").hidden = !manyPeople; });
     $("all-yes-avail").hidden = personRows().length < 2;
-    $("all-yes-chateau").hidden = document.querySelectorAll("#people-chateau .night:not([hidden])").length < 2;
+    $("chateau-all").hidden = document.querySelectorAll("#people-chateau .night:not([hidden])").length < 2;
     $("chateau-fs").hidden = !anyNight;
     $("allergies-fs").hidden = present === 0;
     details.hidden = present === 0;
@@ -1024,7 +1027,8 @@
   // "Oui pour tous" shortcuts (groups): tick every visible Oui in the section, then refresh
   const tickYes = (sel) => document.querySelectorAll(sel).forEach(r => { r.checked = true; });
   $("all-yes-avail").addEventListener("click", () => { tickYes('#people .ev input[value="oui"]'); refresh(); });
-  $("all-yes-chateau").addEventListener("click", () => { tickYes('#people-chateau .night:not([hidden]) input[value="oui"]'); refresh(); });
+  $("all-yes-chateau").addEventListener("click", () => { tickYes('#people-chateau .night:not([hidden]) input[value="oui"]'); refresh(); updateHotels(); });
+  $("all-no-chateau").addEventListener("click", () => { tickYes('#people-chateau .night:not([hidden]) input[value="non"]'); refresh(); updateHotels(); });
 
   (MEMBERS.length ? MEMBERS : (GROUP_PARAM ? [GROUP_PARAM] : [""])).forEach(n => addPerson(n, false));
 
