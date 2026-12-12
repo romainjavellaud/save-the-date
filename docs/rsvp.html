@@ -586,6 +586,8 @@
   .btn-pair{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;}
   .btn-pair[hidden]{display:none;}
   .btn-pair .btn-all{flex:1 1 0;min-width:140px;margin:0;}
+  .places-left{margin:6px 0 4px;font-size:0.92rem;color:var(--burgundy);font-weight:500;}
+  .chateau-full #people-chateau,.chateau-full #chateau-all,.chateau-full #chateau-hint{display:none !important;}
 
   /* ===== Couverture en Cormorant Garamond, reste en Inter ===== */
   .hero,.hero *,.mini-hero,.mini-hero *{font-family:"Cormorant Garamond", Garamond, Georgia, serif !important;font-variant-numeric:lining-nums;}
@@ -650,6 +652,7 @@
     <fieldset class="rect" id="chateau-fs" hidden>
       <legend id="chateau-legend">Qui dort au château&nbsp;?</legend>
       <p class="price-note" id="chateau-hint">Dormir au château : 60&nbsp;€ par personne et par nuit.</p>
+      <p class="places-left" id="places-left" hidden></p>
       <div id="people-chateau" class="pblocks"></div>
       <div class="btn-pair" id="chateau-all" hidden><button type="button" class="add-person btn-all" id="all-yes-chateau">✓ Oui pour tous</button><button type="button" class="add-person btn-all" id="all-no-chateau">✕ Non pour tous</button></div>
       <div class="hotels" id="hotels" hidden>
@@ -995,13 +998,14 @@
     details.hidden = present === 0;
     if (typeof updateProgress === "function") updateProgress();
     applyMode(personRows().length === 1, present);
+    applyPlaces();
     updateHotels();
   }
   function updateHotels() {
     const no = [...document.querySelectorAll('#people-chateau input[value="non"]:checked')]
       .some(r => !r.closest("[hidden]"));
     $("hotels").hidden = !no || $("chateau-fs").hidden;
-    $("hotels-intro").innerHTML = (solo ? "Tu préfères dormir ailleurs&nbsp;? Des logements à moins de 20 minutes, déjà réglés sur tes dates&nbsp;:" : "Vous préférez dormir ailleurs&nbsp;? Des logements à moins de 20 minutes, déjà réglés sur vos dates&nbsp;:");
+    $("hotels-intro").innerHTML = $("chateau-fs").classList.contains("chateau-full") ? (solo ? "Voici des logements à moins de 20 minutes, déjà réglés sur tes dates&nbsp;:" : "Voici des logements à moins de 20 minutes, déjà réglés sur vos dates&nbsp;:") : (solo ? "Tu préfères dormir ailleurs&nbsp;? Des logements à moins de 20 minutes, déjà réglés sur tes dates&nbsp;:" : "Vous préférez dormir ailleurs&nbsp;? Des logements à moins de 20 minutes, déjà réglés sur vos dates&nbsp;:");
     if (!no) return;
     // dates = the declined nights; guests = everyone in the group
     const NIGHT_DATE = { nv: 20, ns: 21 };
@@ -1024,6 +1028,22 @@
   }
   $("people-chateau").addEventListener("change", updateHotels);
 
+  // Places left at the château, read live from the Sheet (only two numbers and a yes/no come back).
+  // When it is full and no room was reserved for this group, the choice goes away and only nearby stays are shown.
+  var PLACES = null;
+  function applyPlaces() {
+    if (!PLACES) return;
+    const el = $("places-left"), fs = $("chateau-fs");
+    const anyYes = document.querySelectorAll('#people-chateau .night:not([hidden]) input[value="oui"]:checked').length > 0;
+    const full = PLACES.restantes <= 0 && !PLACES.reserve && !anyYes;
+    fs.classList.toggle("chateau-full", full);
+    if (full) document.querySelectorAll('#people-chateau .night:not([hidden]) input[value="non"]').forEach(r => { r.checked = true; });
+    el.hidden = false;
+    if (PLACES.reserve) el.textContent = solo ? "Une chambre t'est réservée au château." : "Une chambre vous est réservée au château.";
+    else if (PLACES.restantes <= 0) el.textContent = "Le château est complet.";
+    else el.textContent = "Il reste " + PLACES.restantes + (PLACES.restantes > 1 ? " places" : " place") + " au château, sur " + PLACES.total + ".";
+  }
+
   // "Oui pour tous" shortcuts (groups): tick every visible Oui in the section, then refresh
   const tickYes = (sel) => document.querySelectorAll(sel).forEach(r => { r.checked = true; });
   $("all-yes-avail").addEventListener("click", () => { tickYes('#people .ev input[value="oui"]'); refresh(); });
@@ -1031,6 +1051,17 @@
   $("all-no-chateau").addEventListener("click", () => { tickYes('#people-chateau .night:not([hidden]) input[value="non"]'); refresh(); updateHotels(); });
 
   (MEMBERS.length ? MEMBERS : (GROUP_PARAM ? [GROUP_PARAM] : [""])).forEach(n => addPerson(n, false));
+
+  (function loadPlaces() {
+    if (!FORM_ENDPOINT || NIGHTS.length === 0) return;
+    const cb = "__places_" + Date.now();
+    const sc = document.createElement("script");
+    const done = () => { delete window[cb]; if (sc.parentNode) sc.parentNode.removeChild(sc); };
+    window[cb] = (d) => { done(); if (d && typeof d.restantes === "number") { PLACES = d; refresh(); } };
+    sc.onerror = done;
+    sc.src = FORM_ENDPOINT + "?action=places&callback=" + cb + "&g=" + encodeURIComponent(GROUP_PARAM);
+    document.head.appendChild(sc);
+  })();
 
   // ---- Songs with suggestions (iTunes Search API: public, no key) ------------
   // JSONP fallback (works even when a browser refuses the cross-origin fetch)
